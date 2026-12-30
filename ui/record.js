@@ -22,15 +22,28 @@ function mount(){
   else{const ft=main.querySelector('footer')||document.querySelector('body>footer');ft&&ft.parentNode===main?main.insertBefore(s,ft):main.appendChild(s);}
   return s.querySelector('.rc-host');
 }
+const CUT='downgraded_pregame',CUTL='<span class="rc-cut">Downgraded pregame</span>';
+/* the append-only record: every bet as first posted, and the ones still a bet at the last run before the start */
+function posted(P){
+  if(!P||!P.all)return '';
+  const cl=a=>a.roi==null?'':a.units>=0?'pos':'neg',n=P.all.n||0;
+  const tile=(t,s,a)=>`<div class="rc-tile"><span>${t}</span><b>${wlp(a)}</b><em class="${cl(a)}">${a.roi==null?'no graded bets':u2(a.units)+' · '+sg(a.roi)}</em><small>${s}</small></div>`;
+  const cell=a=>a.w+a.l+a.p?`${wlp(a)} <span class="rc-mut">${u2(a.units)}</span>`:'–';
+  const by=(P.by||[]).filter(g=>g.all.n).map(g=>`<tr><th scope="row">${esc(g.name)}</th><td>${cell(g.all)}</td><td>${cell(g.held)}</td><td>${cell(g.cut)}</td></tr>`).join('');
+  return `<div class="rc-two">${tile('All Posted','every bet, as first posted',P.all)}${tile('Held to Tip','still a bet at the last run',P.held)}</div>
+    <p class="rc-sum">${P.cut.n?`${n} posted = ${P.held.n} held + ${P.cut.n} cut before the start (${wlp(P.cut)}, ${u2(P.cut.units)}).`:n?'No graded bet was cut before its start.':'No bet has been graded yet.'}${P.open?` ${P.open} still open.`:''}</p>
+    ${by?`<div class="rc-tw"><table class="rc-t rc-by"><thead><tr><th scope="col">Bets</th><th scope="col">All Posted</th><th scope="col">Held to Tip</th><th scope="col">Cut</th></tr></thead><tbody>${by}</tbody></table></div>`:''}`;
+}
 function record(R){
   if(!R||!Array.isArray(R.splits))return '';
-  const rows=R.splits.map(a=>`<tr${/^(Bets|All picks)/.test(a.name)?' class="rc-all"':''}><th scope="row">${esc(a.name)}</th><td>${wlp(a)}</td>
+  const P=R.posted,rows=R.splits.filter(a=>!P||!/^(All Posted|Held to Tip|Cut before)/.test(a.name)).map(a=>`<tr${/^(Bets|All picks)/.test(a.name)?' class="rc-all"':''}><th scope="row">${esc(a.name)}</th><td>${wlp(a)}</td>
     <td class="${a.roi==null?'':a.roi>=0?'pos':'neg'}">${a.roi==null?'–':sg(a.roi)}</td><td class="${a.staked_roi==null?'':a.staked_roi>=0?'pos':'neg'}">${a.staked_u?sg(a.staked_roi)+`<span class="rc-mut"> ${(+a.staked_u).toFixed(2)}u</span>`:'–'}</td><td>${a.clv==null?'–':pts(a.clv)}</td></tr>`).join('');
   const un=(R.unpriced||[]).filter(a=>a.w+a.l).map(a=>`<tr><th scope="row">${esc(a.name)}</th><td>${a.w+a.l}</td><td>${pc(a.pred)}</td><td>${pc(a.hit)}</td></tr>`).join('');
   const L=R.last7||{};
   const rec=(R.recent||[]).map(r=>`<li><span class="rc-res ${esc(r.result)}">${r.result==='WIN'?'W':r.result==='LOSS'?'L':'P'}</span>
-    <span class="rc-lab">${esc(r.label)}</span><span class="rc-act">${esc(r.actual||'')}</span></li>`).join('');
+    <span class="rc-lab">${esc(r.label)}${r.status===CUT?' '+CUTL:''}</span><span class="rc-act">${esc(r.actual||'')}</span></li>`).join('');
   return `<div class="rc-card"><div class="rc-hd"><h2>Model Record</h2><span class="rc-pill">Last 7 days ${wlp(L)} · ${L.roi==null?'–':sg(L.roi)}</span></div>
+    ${P?posted(P)+`<p class="rc-sub">A posted LOCK or PLAY never leaves this record. It is graded at the line and price first posted, and a moved line stays one bet.</p><h3 class="rc-h3">Bets and small edges together</h3>`:''}
     <p class="rc-sub">Only lines with a real sportsbook price. Bets are LOCK and PLAY; small edges are never staked. Flat ROI is 1u a pick; ¼ Kelly is what was actually staked.</p>
     <div class="rc-tw"><table class="rc-t rc-rec"><thead><tr><th scope="col">Split</th><th scope="col">W-L-P</th><th scope="col">Flat ROI</th><th scope="col">¼ Kelly</th><th scope="col">CLV</th></tr></thead>
     <tbody>${rows}</tbody></table></div>

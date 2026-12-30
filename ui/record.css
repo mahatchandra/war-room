@@ -37,6 +37,16 @@ font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display
 .rc-pm summary>span:first-child::before{content:"▸ ";color:var(--hi,var(--acc,#C8102E))}
 .rc-pm[open] summary>span:first-child::before{content:"▾ "}
 .rc-pmb{padding:0 14px 14px}
+/* posted bets: All Posted next to Held to Tip */
+.rc-two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0}
+.rc-tile{display:grid;gap:2px;min-width:0;border:1px solid var(--line,#2A2A30);border-radius:12px;padding:10px 12px}
+.rc-tile span{font-size:13px;font-weight:700;color:var(--ink,#F4F6FA)}.rc-tile b{font-size:28px;font-weight:800;letter-spacing:-0.02em;line-height:1.1}
+.rc-tile em{font-style:normal;font-size:14px;font-weight:700}.rc-tile em.pos{color:var(--win,#34D399)}.rc-tile em.neg{color:var(--loss,#F87171)}
+.rc-tile small{font-size:12px;font-weight:600;color:var(--mut,#9A978F)}
+.rc-sum{margin:8px 0 6px;font-size:14px;font-weight:700}
+.rc-t.rc-by th[scope=row],.rc-t.rc-by thead th:first-child{width:25%}
+.rc-by .rc-mut{display:block}
+.rc-cut{display:inline-block;border:1px solid var(--line,#2A2A30);border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;color:var(--mut,#9A978F);white-space:nowrap}
 /* 1.6 Self-Learning & Model Evolution (inside the Post-Mortem) */
 .rc-ln{margin-top:16px;padding-top:4px;border-top:1px solid var(--line,#2A2A30)}
 .rc-lh{font-size:17px}
