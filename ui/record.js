@@ -119,5 +119,7 @@ function render(D){
   if(!D||(!D.record&&!D.post_mortem&&!D.learning))return;
   const host=mount();host.innerHTML=record(D.record)+pm(D.post_mortem,D.learning);
 }
-fetch('dash.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(render).catch(()=>{});
+/* built when Engine Details is first opened, from the dash.json the board has already read */
+const go=()=>(window.WR&&WR.dash?WR.dash():fetch('dash.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(render).then(()=>document.dispatchEvent(new Event('wr-record'))).catch(()=>{});
+const eng=document.getElementById('engine');if(eng&&!eng.open)eng.addEventListener('toggle',go,{once:true});else go();
 })();

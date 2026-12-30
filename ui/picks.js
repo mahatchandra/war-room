@@ -76,25 +76,18 @@ const indexAS=()=>{NX={t:{},p:{}};for(const k in AS.teams||{})NX.t[nk(k)]??=k;fo
 const tK=n=>(AS.teams||{})[n]?n:NX.t[nk(n)]||n,pK=n=>(AS.players||{})[n]||(AS.flags||{})[n]?n:NX.p[nk(n)]||n;
 const abbrOf=n=>{const a=(AS.teams[tK(n)]||{}).a;if(a)return a;n=String(n||'').trim();if(/^[A-Z0-9]{2,5}$/.test(n))return n;
   const w=n.replace(/[^A-Za-z ]/g,' ').split(/\s+/).filter(Boolean);return (w.length>1?w.map(x=>x[0]).join(''):n.slice(0,3)).slice(0,4).toUpperCase()};
-const TL=(n,sz)=>{if(isInd&&n)return HS(n,'',sz?Math.round(sz*1.15):0);if(!hasTL||!n)return'';const t=AS.teams[tK(n)],c=t&&t.c?t.c:'',st=(sz?`--ts:${sz}px;`:'')+(c?`--tc:${c};`:'');
-  return t&&t.f?`<img class="tl" src="art/${esc(t.f)}" alt="" loading="lazy" decoding="async" data-ab="${esc(abbrOf(n))}" data-c="${esc(c)}"${st?` style="${esc(st)}"`:''}>`
-    :`<span class="tlp" aria-hidden="true"${st?` style="${esc(st)}"`:''}>${esc(abbrOf(n))}</span>`};
-const initials=n=>String(n||'').replace(/[^\p{L} ]/gu,' ').split(/\s+/).filter(Boolean).map(w=>w[0]).filter(Boolean).slice(0,2).join('').toUpperCase();
-const HS=(pl,team,sz)=>{const k=pK(pl),f=(AS.players||{})[k],fl=(AS.flags||{})[k],c=(AS.teams[tK(team)]||{}).c||'',st=(sz===0?'':`--hs:${sz||40}px;`)+(c?`--tc:${c};`:'');
-  if(!f&&fl)return `<img class="hs hs-fl" src="art/${esc(fl)}" alt="" loading="lazy" decoding="async" data-in="${esc(initials(pl))}" style="${esc(st)}">`;
-  return f?`<img class="hs" src="art/${esc(f)}" alt="" loading="lazy" decoding="async" data-in="${esc(initials(pl))}" data-c="${esc(c)}"${fl?` data-fl="${esc(fl)}"`:''} style="${esc(st)}">`
-    :`<span class="hsp" aria-hidden="true" style="${esc(st)}">${esc(initials(pl))}</span>`};
+const TL=(n,sz)=>{if(isInd&&n)return HS(n,'',sz?Math.round(sz*1.15):0);if(!hasTL||!n)return'';const t=AS.teams[tK(n)]||{},ab=t.a||(/^[A-Z]{2,4}$/.test(n)?n:'');
+  return WRM.img({s:SPORT,kind:'team',id:idIn(t.f)||WRM.idOf(SPORT,'team',n),abbr:ab,name:n,src:t.f?'art/'+t.f:'',cls:'tl',w:sz||22,st:sz?`--ts:${sz}px`:''})};
+const idIn=f=>(/(\d+)\.(?:png|webp)$/.exec(String(f||''))||[])[1]||'';   // the ESPN id is the name of the picture file
+const HS=(pl,team,sz,id)=>{const k=pK(pl),f=(AS.players||{})[k],fl=(AS.flags||{})[k],x=((window.WR_HS||{})[pl])||'';
+  if(/ Team$|^Team$/.test(pl)&&team)return TL(team,sz);
+  return WRM.img({s:SPORT,kind:'player',id:id||idIn(f)||idIn(x)||WRM.idOf(SPORT,'player',pl),name:pl,src:f?'art/'+f:x,flag:fl?'art/'+fl:'',cls:'hs'+(!f&&!x&&fl?' hs-fl':''),w:sz||40,st:sz===0?'':`--hs:${sz||40}px`})};
 const MU=(a,h,sep,sz)=>`<span class="mu">${TL(a,sz)}<span>${esc(a)}</span><span class="vs">${esc(sep)}</span>${TL(h,sz)}<span>${esc(h)}</span></span>`;
 // search words for one card: names as shown plus the ESPN abbreviation where the art manifest has one
 const DQ=(...xs)=>{const s=new Set();for(const x of xs)if(x){s.add(String(x));if(hasTL){const a=(AS.teams[tK(x)]||{}).a;if(a)s.add(a)}}return ` data-q="${esc([...s].join('|'))}"`};
 const QG=g=>{const s=splitGame(g);return s?[s[0],s[1],s[0]+' @ '+s[1]]:g?[g]:[]};
 const splitGame=g=>{g=String(g||'');const m=g.split(/\s+@\s+|@|\s+vs\.?\s+/);return m.length===2?[m[0].trim(),m[1].trim(),g.includes('vs')?'vs':'@']:null};
-// a logo or headshot that fails to load becomes its abbreviation / initials pill
-document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;let s=null;
-  if(t.classList.contains('tl')){s=document.createElement('span');s.className='tlp';s.textContent=t.dataset.ab||''}
-  else if(t.classList.contains('hs')&&t.dataset.fl){t.src='art/'+t.dataset.fl;t.classList.add('hs-fl');delete t.dataset.fl;return}
-  else if(t.classList.contains('hs')){s=document.createElement('span');s.className='hsp';s.textContent=t.dataset.in||''}
-  if(s){s.setAttribute('style',t.getAttribute('style')||'');t.replaceWith(s)}},true);
+
 
 function propPick(r){
   const live=r.mode==='LIVE',side=r.side==='under'?'Under':'Over',ln=live?r.line:r.target_line;
@@ -153,11 +146,11 @@ const evB=(x,t)=>{x=num(x);return x==null?'':`<span class="evb${t==='LOCK'||t===
 const stk=u=>u?`<span class="stk">${esc(u2(u))}</span>`:'';
 const resB=r=>r==='WIN'||r==='LOSS'||r==='PUSH'?`<span class="rs ${r}">${r==='WIN'?'Won':r==='LOSS'?'Lost':'Push'}</span>`:'';
 const confC=n=>((W&&W.confs)||{})[n];
-const confL=n=>{const c=confC(n);return c&&c.l?`<img class="cfl" src="${WR.base}art/conf/${esc(c.l)}.png" alt="${esc(n)}" title="${esc(n)}" width="18" height="18" loading="lazy" decoding="async">`:''};
+const confL=n=>{const c=confC(n);return c&&c.l?WRM.img({s:SPORT,kind:'badge',id:c.l,name:n,alt:n,src:WR.base+'art/conf/'+c.l+'.png',cls:'cfl',w:18}):''};
 
 function tdPicks(D){  // touchdown cards: the priced ones in war.json first, then the public board's own prices, then the model's chance alone
   const out=[],seen=new Set(),K={anytime:'Anytime TD',first:'First TD'};
-  const mk=(q,kind,x)=>({player:q.player,team:q.team,opp:q.opp||'',game:q.game,start_utc:q.start_utc,kind:'td',stat:K[kind],label:`${q.player} ${K[kind]}`,side:'yes',flag:'',...x});
+  const mk=(q,kind,x)=>({aid:q.athlete_id||'',player:q.player,team:q.team,opp:q.opp||'',game:q.game,start_utc:q.start_utc,kind:'td',stat:K[kind],label:`${q.player} ${K[kind]}`,side:'yes',flag:'',...x});
   for(const x of (W&&W.td)||[]){seen.add(x.player+x.kind);out.push(mk(x,x.kind,{price:x.price,dec:a2d(x.price),p:x.p,ev:x.ev,tier:tierOf(x),live:true,stake:num(x.stake_u),fair:x.fair_am}))}
   for(const g of ((D.extra||{}).td_board||{}).games||[])for(const q of g.rows){const b={...q,game:g.game,start_utc:g.start_utc};
     for(const [kind,pk,p,f] of [['anytime','px_any','p_any','fair_any'],['first','px_first','p_first','fair_first']]){if(seen.has(q.player+kind))continue;const x=q[pk];
@@ -179,35 +172,49 @@ function build(D){
   BETS=[];
   for(const g of GM){const add=x=>{g.bets.push(x);BETS.push(x)};g.bets=[];
     for(const r of g.rs)if(isBet(r))add({kind:'game',label:label(r),price:priceOf(r),p:num(r.blend_p),ev:num(r.ev),tier:tierOf(r),stake:stakeOf(r),g,r,res:r.result,m:r.market,sd:r.side,ln:num(r.line)});
-    for(const q of g.props)if(q.live&&num(q.ev)>=EV_GATE&&(q.tier==='LOCK'||q.tier==='PLAY'))add({kind:q.kind||'prop',label:q.label,price:q.price,p:q.p,ev:q.ev,tier:q.tier,stake:q.stake,g,q,player:q.player,team:q.team,flag:q.flag,m:'prop',sd:q.side==='Under'?'under':'over',ln:num(q.line),now:lvStat(q)});
+    for(const q of g.props)if(q.live&&num(q.ev)>=EV_GATE&&(q.tier==='LOCK'||q.tier==='PLAY'))add({kind:q.kind||'prop',label:q.label,price:q.price,p:q.p,ev:q.ev,tier:q.tier,stake:q.stake,g,q,player:q.player,team:q.team,flag:q.flag,...track(q)});
     g.held=g.rs.some(r=>r.tier==='HOLD');
     g.lean=g.rs.filter(r=>tierOf(r)==='LEAN');
     const c=[g.a,g.h].map((n,i)=>((g.o||{})[i?'h':'a']||{}).cf||''),e=TODAY?0:0;g.cf=c;
     const cc=c.map(n=>(confC(n)||{}).c||'');g.c1=cc[0]||cc[1]||'';g.c2=cc[1]||cc[0]||'';
     const rk=s=>{const t=(g.o||{})[s]||{};return Math.min(t.ap||99,t.cp||99)};g.t25=rk('a')<=25&&rk('h')<=25;g.any25=rk('a')<=25||rk('h')<=25||!!((g.o||{}).a||{}).sd;
   }
-  WR.live.want=GM.flatMap(g=>g.props.filter(q=>q.live&&q.kind!=='td'&&num(q.ev)>0).map(q=>({i:g.id,player:q.player,stat:q.stat})));
+  // whose box scores the page follows: games with a bet or a parlay leg first, then any other logged price
+  const LEG=new Set([...((TODAY&&W&&W.parlays&&W.parlays.cross)||[]),...((TODAY&&W&&W.parlays&&W.parlays.sgp)||[])].flatMap(t=>t.legs).filter(l=>l.player).map(l=>nk(l.game)));
+  WR.live.want=GM.filter(g=>g.props.some(q=>q.live)||LEG.has(nk(g.key))).map(g=>({i:g.id,pri:g.bets.some(b=>b.m==='prop'||b.m==='td')||LEG.has(nk(g.key))?2:g.props.some(q=>q.live&&num(q.ev)>0)?1:0}));
+  for(const l of XL())if(l.player){const o=legGameO(l);if(o)WR.live.want.push({i:o.i,pri:2})}
   BETS.sort((a,b)=>(b.ev||0)-(a.ev||0)||TR[a.tier]-TR[b.tier]||(b.stake||0)-(a.stake||0))}
-const lvStat=q=>{const L=(W&&W.live)||{};let v=null;for(const k in L)if(k.split('|')[0]===q.player&&statS(k.split('|')[1])===q.stat)v=L[k];return WR.sofar(q.player,q.stat,v)};
+const saved=(p,st)=>{const L=(W&&W.live)||{};for(const k in L)if(k.split('|')[0]===p&&statS(k.split('|')[1])===st)return L[k];return null};
+/* a player's ESPN id: the row's own, else the number in the name of the headshot file */
+const aidOf=n=>{const m=/(\d+)\.(?:png|webp)$/.exec(String(((AS.players||{})[pK(n)])||((W&&W.hs)||{})[n]||''));return m?m[1]:''};
+/* what the Live Engine follows for a prop or a touchdown pick */
+function track(q){return q.kind==='td'?{m:'td',first:q.stat==='First TD',aid:q.aid||aidOf(q.player)}:{m:'prop',sd:q.side==='Under'?'under':'over',ln:num(q.line),stat:q.stat,aid:aidOf(q.player),saved:saved(q.player,q.stat)}}
+const XL=()=>TODAY&&XP?(XP.cross||[]).filter(t=>t.sports.includes(SPORT)).flatMap(t=>t.legs).filter(l=>l.sport!==SPORT):[];
+/* the game of another sport's parlay leg, found among the ticker's games */
+const legGameO=l=>{const [a,h]=String(l.game||'').split('@').map(nk);for(const o of WR.live.games.values())if(o.s===l.sport&&h&&[o.a.a,o.a.n].map(nk).includes(a)&&[o.h.a,o.h.n].map(nk).includes(h)&&Math.abs(WR.ms(o.t)-WR.ms(l.start_utc))<216e5)return o;return null};
 
 /* badges next to a team: one #N when both polls agree, else both; a playoff or tournament seed replaces them */
 function ranks(t){if(!t)return'';if(t.sd)return `<span class="rk sd" title="Seed">${t.sd}</span>`;if(t.ap&&t.cp)return t.ap===t.cp?`<span class="rk">#${t.ap}</span>`:`<span class="rk du"><i>AP</i> #${t.ap} · <i>CP</i> #${t.cp}</span>`;
   return t.ap?`<span class="rk"><i>AP</i> #${t.ap}</span>`:t.cp?`<span class="rk"><i>CP</i> #${t.cp}</span>`:''}
 const isPO=g=>!!(g.o&&g.o.rd&&(g.o.k==='cfp'||g.o.k==='mm'));   // a playoff or tournament game wears the event's colour, everything else its conferences'
 const stripe=g=>g.c1?`style="--c1:${g.c1};--c2:${g.c2}"`:'';
-function when(g){const o=g.o;if(o&&o.st==='in')return `<span class="gt lv${WR.live.mode==='live'?'':' sv'}">${esc(o.d)}</span>`;if(o&&o.st==='post')return `<span class="gt fn">${esc(o.off||o.d||'Final')}</span>`;
+function when(g){const o=g.o;if(o&&o.st==='in')return `<span class="gt lv${WR.live.mode==='live'?'':' sv'}">${WR.clock(o)}</span>`;if(o&&o.st==='post')return `<span class="gt fn">${esc(o.off||o.d||'Final')}</span>`;
   if(g.rs[0]&&g.rs[0].result&&g.rs[0].actual)return '<span class="gt fn">Final</span>';return `<span class="gt">${esc(WR.T.at(g.t))}</span>`}
-const scoreT=(g,s)=>{const o=g.o;return o&&o.st!=='pre'&&o[s].sc!=null&&o[s].sc!==''?`<b class="sc${o[s].w?' w':''}">${esc(o[s].sc)}</b>`:''};
-function sweatB(b){const o=b.g.o,s=o&&WR.sweat({m:b.m,sd:b.sd,ln:b.ln,now:b.now},o);return s?`<div class="sw${s.ok?' ok':''}"><i style="--w:${(s.pct*100).toFixed(0)}%"></i><span>${esc(s.txt)}</span></div>`:''}
+const scoreT=(g,s)=>{const o=g.o;return o&&o.st!=='pre'&&o[s].sc!=null&&o[s].sc!==''?`<b class="sc${o[s].w?' w':''}${WR.flash(o[s])}">${esc(o[s].sc)}</b>`:''};
+const LV={COVERING:'g',LEADING:'g','ON PACE':'g',CASHED:'c',TRAILING:'t',LEVEL:'n',PUSH:'n',MISSED:'m','?':'n'};
+/* live state of a pick: a badge, and a bar toward the number. ESPN's running score only; the official result is written by the evening run */
+const liveB=(b,o)=>{const s=WR.status(b,o);if(!s||(!s.k&&s.pct==null&&!s.txt))return'';
+  return `<div class="lvr"${WR.live.mode==='live'?' title="Live, from ESPN. Not the graded result."':''}>${s.k&&s.k!=='?'?`<span class="lvb ${LV[s.k]}">${s.k==='CASHED'?'<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>':''}${s.k}</span>`:''}${s.pct!=null&&s.k!=='?'?`<div class="sw${s.ok?' ok':s.k==='MISSED'?' no':''}"><i style="--w:${(s.pct*100).toFixed(0)}%"></i><span>${esc(s.txt)}</span></div>`:`<span class="lvt">${esc(s.txt)}</span>`}</div>`};
+const sweatB=b=>b.res?'':liveB(b,b.g.o);
 
 /* a school the art file does not list yet still gets its logo from the ticker set */
-const teamO=(g,s)=>(g.o||{})[s],LG=(g,s,sz)=>{const n=s==='a'?g.a:g.h,t=teamO(g,s);return !AS.teams[tK(n)]&&t&&t.lg&&hasTL?`<img class="tl" src="${WR.base}${esc(t.lg)}" alt="" style="--ts:${sz}px" loading="lazy" decoding="async" data-ab="${esc(t.a)}" data-c="${esc(t.c)}">`:TL(n,sz)},
+const teamO=(g,s)=>(g.o||{})[s],LG=(g,s,sz)=>{const n=s==='a'?g.a:g.h,t=teamO(g,s);return !(AS.teams[tK(n)]||{}).f&&t&&hasTL?WRM.img({s:SPORT,kind:'team',id:t.id,abbr:t.a,name:t.n||n,src:t.lg?WR.base+t.lg:'',gone:t.nl,cls:'tl',w:sz,st:`--ts:${sz}px`}):TL(n,sz)},
   AB=(g,s)=>{const n=s==='a'?g.a:g.h,t=teamO(g,s);if(isInd)return String(n||'').trim().split(/\s+/).pop();if(/^[A-Z]{2,4}$/.test(n))return n;return (AS.teams[tK(n)]||{}).a||(t&&t.a)||abbrOf(n)};
 
 /* ---- Layer 1: Top Board */
 function inWin(t){if(ST.time==='all')return true;const m=WR.ms(t),n=Date.now();return ST.time==='2h'?m>=n&&m-n<=72e5:WR.evening(t)}
 const inConf=g=>ST.conf==='All'||(ST.conf==='Top 25'?g.any25:g.cf.includes(ST.conf));
-function topCard(b){const g=b.g,vs=g.o&&g.o.st!=='pre'?`${esc(AB(g,'a'))} ${esc(g.o.a.sc??'')} · ${esc(AB(g,'h'))} ${esc(g.o.h.sc??'')}`:esc(matchup({game:g.key,away:g.a,home:g.h}));
+function topCard(b){const g=b.g,vs=g.o&&g.o.st!=='pre'?`${esc(AB(g,'a'))} <b class="ts${WR.flash(g.o.a)}">${esc(g.o.a.sc??'')}</b> · ${esc(AB(g,'h'))} <b class="ts${WR.flash(g.o.h)}">${esc(g.o.h.sc??'')}</b>`:esc(matchup({game:g.key,away:g.a,home:g.h}));
   const lead=b.player?`<div class="pp-hs">${face(b.player,b.team,44)}</div>`:`<div class="pk-lg">${LG(g,'a',30)}${LG(g,'h',30)}</div>`;
   return `<article class="pk bk t-${esc(b.tier)}${g.c1?' cs':''}${isPO(g)?' po':''}" ${stripe(g)}${DQ(b.player,b.team,g.a,g.h,...QG(matchup({game:g.key,away:g.a,home:g.h})))} data-jump="${esc(g.id)}">${lead}
   <div class="pk-main"><div class="pk-match"><span>${vs}</span>${when(g)}</div><button class="pk-pick" type="button">${esc(b.label)} <span class="px">${esc(amS(b.price))}</span></button>
@@ -225,7 +232,7 @@ function renderTop(){
   else{const L=GM.flatMap(g=>g.lean.map(r=>({r,g}))).filter(x=>inConf(x.g)&&inWin(x.g.t)).sort((a,b)=>num(b.r.ev)-num(a.r.ev)).slice(0,3);
     h=`<div class="empty slim"><b>No bets today</b><span>${L.length?'Nothing clears the +2% edge gate. The small edges below are not bets:':'No posted price beats the model’s number.'}</span></div>`+
       L.map(({r,g})=>topCard({g,label:label(r),price:priceOf(r),p:num(r.blend_p),ev:num(r.ev),tier:'LEAN',stake:null,res:r.result,m:r.market,sd:r.side,ln:num(r.line)})).join('')}
-  $('top').innerHTML=h;
+  put($('top'),h);
   const mk=Object.keys(more);$('top-more').innerHTML=mk.length?mk.map(k=>{const g=GM.find(x=>x.id===k);return `<button type="button" class="lk" data-jump="${esc(k)}">+${more[k]} more on ${esc(matchup({game:g.key,away:g.a,home:g.h}))}</button>`}).join(''):'';
   return {n:BETS.length,u:tot}}
 
@@ -244,8 +251,8 @@ function lineCells(g){const fr=((W&&W.fair)||{})[gkey(g.r0||{})]||{},out=[];
 const inPF=(q,f)=>f==='all'?true:f==='td'?q.kind==='td':f==='yd'?q.kind!=='td':q.stat===f;
 const pRank=(a,b)=>(b.live-a.live)||TR[a.tier]-TR[b.tier]||((b.ev??-9)-(a.ev??-9))||((b.p??0)-(a.p??0));
 function propRow(q,i,cap){const bet=q.live&&(q.tier==='LOCK'||q.tier==='PLAY'),td=q.kind==='td';
-  const what=td?q.stat:`${q.side} ${q.line} ${q.stat}`;const now=lvStat(q),o=q.g&&q.g.o,s=o&&now!=null?WR.sweat({m:'prop',sd:q.side==='Under'?'under':'over',ln:num(q.line),now},o):null;
-  return `<li class="pr t-${esc(q.tier)}${q.live?'':' un'}${i>=cap?' more':''}">${face(q.player,q.team,34)}<div class="pr-m"><b>${esc(q.player)}</b><span>${esc(what)}${q.live?` <em class="px">${esc(amS(q.price))}</em>`:''}</span>${q.flag?`<small class="cal">⚑ ${esc(q.flag)}</small>`:''}${s?`<div class="sw${s.ok?' ok':''}"><i style="--w:${(s.pct*100).toFixed(0)}%"></i><span>${esc(s.txt)}</span></div>`:''}</div>
+  const what=td?q.stat:`${q.side} ${q.line} ${q.stat}`;const lv=liveB({player:q.player,...track(q)},q.g&&q.g.o);
+  return `<li class="pr${/lvb c/.test(lv)?' hit':''} t-${esc(q.tier)}${q.live?'':' un'}${i>=cap?' more':''}">${face(q.player,q.team,34,q.aid)}<div class="pr-m"><b>${esc(q.player)}</b><span>${esc(what)}${q.live?` <em class="px">${esc(amS(q.price))}</em>`:''}</span>${q.flag?`<small class="cal">⚑ ${esc(q.flag)}</small>`:''}${lv}</div>
   <div class="pr-f"><span>${td&&q.p<.1?(q.p*100).toFixed(1)+'%':pct0(q.p)}</span><small>${td&&q.p>0&&q.p<1?'fair '+esc(amS(q.p>=.5?-100*q.p/(1-q.p):100*(1-q.p)/q.p)):'model'}</small></div>
   <div class="pr-e">${q.live?(num(q.ev)>0?evB(q.ev,q.tier):(num(q.ev)!=null?evB(q.ev,'PASS'):'')+'<span class="tg">no edge</span>')+(bet?stk(q.stake):''):`<span class="tg">target</span>`}</div></li>`}
 function propsBox(g){if(!g.props.length)return'';const f=PF.get(g.id)||'all',F=(PROPF[SPORT]||[['all','All']]).filter(([k])=>k==='all'||g.props.some(q=>inPF(q,k)));
@@ -263,29 +270,38 @@ function gameCard(g){const o=g.o,cells=lineCells(g),nb=g.bets.length,q=g.props.f
   const tag=(o&&o.rd?`<span class="bd rd">${esc(o.rd)}</span>`:'')+(g.t25&&!(o&&o.a.sd)?'<span class="bd t25">Top 25</span>':'')+(o&&o.k==='bowl'&&o.nt?`<span class="bd">${esc(o.nt)}</span>`:'');
   const cl=[...new Set(g.cf.filter(Boolean))].map(confL).join('');
   const verdict=nb?`<span class="vd ${top}">${nb} ${nb===1?'bet':'bets'}</span>`:g.held?'<span class="vd held">Held · Injury/News Check</span>':empty?`<span class="vd no">${g.rs.length?'No qualifying plays':'No line logged'}</span>`:`<span class="vd lo">${g.lean.length?'Small edge':'Targets'}</span>`;
-  const tm=(n,s)=>`<span class="gt-t">${LG(g,s,empty?20:26)}<span class="gt-n"><span class="fl">${esc(n)}</span><span class="ab">${esc(AB(g,s))}</span></span>${ranks((o||{})[s])}${scoreT(g,s)}${o&&o.st==='post'&&o[s].w&&!scoreT(g,s)?'<span class="rs WIN">Won</span>':''}</span>`;
+  const ball=o&&o.fb&&WR.live.mode==='live'?o.fb:null,has=s=>ball&&ball.pos&&ball.pos===o[s].id?'<svg class="bl" viewBox="0 0 24 24" width="15" height="15" role="img" aria-label="Has the ball"><path d="M3 12c3-6 15-6 18 0-3 6-15 6-18 0z" fill="#C77B3B"/><path d="M8.5 12h7M10.5 10.6v2.8M13.5 10.6v2.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>':o&&o.st==='in'&&o[s].sv?'<i class="sv-d" title="Serving"></i>':'';
+  const tm=(n,s)=>`<span class="gt-t">${LG(g,s,empty?20:26)}<span class="gt-n"><span class="fl">${esc(n)}</span><span class="ab">${esc(AB(g,s))}</span></span>${ranks((o||{})[s])}${has(s)}${scoreT(g,s)}${o&&o.st==='post'&&o[s].w&&!scoreT(g,s)?'<span class="rs WIN">Won</span>':''}</span>`;
   const short=empty&&cells.length?`<span class="ls">${esc(lineText(g))}</span>`:'';
   const dq=DQ(g.a,g.h,...QG(matchup({game:g.key,away:g.a,home:g.h})),...((o&&[o.a.a,o.h.a,o.a.n,o.h.n])||[]),...g.props.map(q=>q.player));
   const isO=OPEN.has(g.id)?OPEN.get(g.id):nb>0&&!(o&&o.st==='post');
   return `<details class="gm${empty?' mt':''}${nb?' has-play':''}${g.t25&&!isPO(g)?' au':''}${g.c1?' cs':''}${isPO(g)?' po':''}" id="g-${esc(g.id)}" data-id="${esc(g.id)}" ${stripe(g)}${dq}${isO?' open':''}>
-  <summary><div class="gh">${when(g)}${cl}${tag}${o&&o.tv&&o.st!=='post'?`<span class="tv">${esc(o.tv)}</span>`:''}<span class="ve">${verdict}<svg class="chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
+  <summary><div class="gh">${when(g)}${ball?`${ball.rz?'<span class="bd rz">Red zone</span>':''}${ball.dn||ball.at?`<span class="dn">${esc([ball.dn,ball.at].filter(Boolean).join(' · '))}</span>`:''}`:''}${cl}${tag}${o&&o.tv&&o.st!=='post'?`<span class="tv">${esc(o.tv)}</span>`:''}<span class="ve">${verdict}<svg class="chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
   <div class="gt-r">${tm(g.a,'a')}<span class="gt-at">${o&&o.neu||vs!=='@'?'vs':'@'}</span>${tm(g.h,'h')}${short}</div>${empty?'':`<div class="lcs">${cells.join('')}</div>`}</summary>
   <div class="gb">${empty?(cells.length?`<div class="lcs">${cells.join('')}</div>`:'<p class="fine">The next run logs this game’s lines.</p>'):''}
-  ${nb||g.lean.length?`<ul class="bts">${g.bets.filter(b=>b.kind==='game').map(b=>`<li class="bt t-${b.tier}"><b>${esc(b.label)} <em class="px">${esc(amS(b.price))}</em></b><span class="bt-r">${evB(b.ev,b.tier)}${b.res?resB(b.res):badge(b.tier)}${stk(b.stake)}</span>${sweatB(b)}</li>`).join('')}${g.lean.map(r=>`<li class="bt t-LEAN"><b>${esc(label(r))} <em class="px">${esc(amS(priceOf(r)))}</em></b><span class="bt-r">${evB(r.ev,'LEAN')}${r.result?resB(r.result):''}<span class="tier LEAN">Small edge, no bet</span></span></li>`).join('')}</ul>`:''}
+  ${nb||g.lean.length?`<ul class="bts">${g.bets.filter(b=>b.kind==='game').map(b=>`<li class="bt t-${b.tier}"><b>${esc(b.label)} <em class="px">${esc(amS(b.price))}</em></b><span class="bt-r">${evB(b.ev,b.tier)}${b.res?resB(b.res):badge(b.tier)}${stk(b.stake)}</span>${sweatB(b)}</li>`).join('')}${g.lean.map(r=>`<li class="bt t-LEAN"><b>${esc(label(r))} <em class="px">${esc(amS(priceOf(r)))}</em></b><span class="bt-r">${evB(r.ev,'LEAN')}${r.result?resB(r.result):''}<span class="tier LEAN">Small edge, no bet</span></span>${r.result?'':liveB({m:r.market,sd:r.side,ln:num(r.line)},o)}</li>`).join('')}</ul>`:''}
   ${propsBox(g)}${g.r0&&g.r0.actual?`<p class="fine">Final: ${esc(trimZ(g.r0.actual))}</p>`:''}</div></details>`}
 function lineText(g){const s=best(g.rs,'spread'),o=best(g.rs,'total'),x=[];if(s&&num(s.line)!=null){const v=num(s.line),sd=v<=0?s.side:s.side==='home'?'away':'home';x.push(AB(g,sd==='home'?'h':'a')+' '+WR.ln(-Math.abs(v)))}
   else{const m=g.rs.filter(r=>r.market==='ml');if(m.length){const f=m.reduce((a,b)=>num(b.blend_p)>num(a.blend_p)?b:a);x.push((f.side==='draw'?'Draw':f.side==='home'||f.side==='away'?AB(g,f.side==='home'?'h':'a'):String(f.side).split(/\s+/).pop())+' '+amS(priceOf(f)))}}
   if(o)x.push('O/U '+lnS(o.line));return x.join(' · ')}
+let HP=[];                                                             // each card's HTML as last written
 function renderGames(){const L=GM.filter(inConf),el=$('slate');$('slate-n').textContent=GM.length?GM.length+' '+(GM.length>1?NOUN+(NOUN==='match'?'es':'s'):NOUN):'';
   if(!GM.length){el.innerHTML=`<div class="empty slim"><b>Off day</b><span>${esc(T.none)}</span></div>`;return}
-  let day='';el.innerHTML=L.length?L.map(g=>{const d=WR.T.day(g.t);let h='';if(d!==day){if(day||d!==WR.T.day(Date.now()))h=`<h3 class="dy">${esc(new Date(WR.ms(g.t)).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</h3>`;day=d}return h+gameCard(g)}).join(''):'<div class="empty slim"><b>No games in this view</b><span>Pick another conference to see more.</span></div>'}
+  let day='';const P=L.map(g=>{const d=WR.T.day(g.t);let h='';if(d!==day){if(day||d!==WR.T.day(Date.now()))h=`<h3 class="dy">${esc(new Date(WR.ms(g.t)).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</h3>`;day=d}return h+gameCard(g)});
+  // a live refresh: only the cards whose own text changed are touched
+  if(SOFT&&P.length===HP.length&&L.every((g,i)=>HP[i].id===g.id)){L.forEach((g,i)=>{if(HP[i].h===P[i])return;const t=document.createElement('template');t.innerHTML=P[i];const n=t.content.querySelector('details.gm'),x=document.getElementById('g-'+g.id);if(x&&n)WR.one(x,n);HP[i].h=P[i]});return}
+  HP=L.map((g,i)=>({id:g.id,h:P[i]}));el.innerHTML=P.length?P.join(''):'<div class="empty slim"><b>No games in this view</b><span>Pick another conference to see more.</span></div>'}
 function jump(id){let g=GM.find(x=>x.id===String(id));if(!g)return;if(!inConf(g)){ST.conf='All';bars();renderTop();renderGames()}
   const e=document.getElementById('g-'+g.id);if(!e)return;e.open=true;OPEN.set(g.id,true);const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   e.scrollIntoView({block:'start',behavior:still?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');e.querySelector('summary').focus({preventScroll:true})}
 
 /* ---- parlays (suite_parlays.py): cross-game tickets with a price, same-game groups without one */
-const face=(p,t,z)=>{const f=((W&&W.hs)||{})[p];return !(AS.players||{})[pK(p)]&&f?`<img class="hs" src="${esc(f)}" alt="" loading="lazy" decoding="async" data-in="${esc(initials(p))}" style="--hs:${z}px">`:HS(p,t,z)};
-const legLine=l=>{const other=l.sport&&l.sport!==SPORT,g=other?null:GM.find(x=>nk(x.key)===nk(l.game)),b=g&&BETS.find(b=>b.g===g&&nk(b.label)===nk(l.label));return `<li>${other?`<span class="tks">${esc((WR.SP[l.sport]||[l.sport])[0])}</span>`:l.player?face(l.player,l.team,28):`<span class="pk-lg">${g?LG(g,'a',22)+LG(g,'h',22):''}</span>`}<span class="pl-leg">${esc(l.label)}<small>${esc(legGame({game:l.game,player:l.player||'x'})||l.game)} · ${g?when(g):esc(WR.T.at(l.start_utc))}</small>${b?(b.res?resB(b.res):sweatB(b)):''}</span><span class="pl-lx">${esc(amS(d2a(l.dec)))}</span></li>`};
+const face=(p,t,z,id)=>HS(p,t,z,id);
+const LEGS={CASHED:['Hit','c'],MISSED:['Missed','m'],PUSH:['Push','n']};
+const legLine=l=>{const other=l.sport&&l.sport!==SPORT,g=other?null:GM.find(x=>nk(x.key)===nk(l.game)),o=other?legGameO(l):g&&g.o,b=g&&BETS.find(b=>b.g===g&&nk(b.label)===nk(l.label)),res=(b&&b.res)||'';
+  const q=l.player?{player:l.player,m:'prop',sd:l.side,ln:num(l.line),stat:statS(l.stat),aid:other?'':aidOf(l.player),saved:other?null:saved(l.player,statS(l.stat))}:{m:l.market,sd:l.side,ln:num(l.line)};
+  const s=res?null:WR.status(q,o),k=s&&LEGS[s.k],on=o&&o.st==='in'&&WR.live.mode==='live',st=res?resB(res):k?`<span class="lvb ${k[1]}">${k[0]}</span>`:on?'<span class="lvb v">Live</span>':'';
+  return `<li>${other?`<span class="tks">${esc((WR.SP[l.sport]||[l.sport])[0])}</span>`:l.player?face(l.player,l.team,28):`<span class="pk-lg">${g?LG(g,'a',22)+LG(g,'h',22):''}</span>`}<span class="pl-leg">${esc(l.label)}<small>${esc(legGame({game:l.game,player:l.player||'x'})||l.game)} · ${g?when(g):o&&o.st!=='pre'?`<span class="gt${o.st==='in'?' lv':''}">${WR.clock(o)}</span>`:esc(WR.T.at(l.start_utc))}</small>${st||s?`<span class="lvr">${st}${s&&s.pct!=null&&!res?`<span class="sw${s.ok?' ok':s.k==='MISSED'?' no':''}"><i style="--w:${(s.pct*100).toFixed(0)}%"></i><span>${esc(s.txt)}</span></span>`:s&&s.txt?`<span class="lvt">${esc(s.txt)}</span>`:''}</span>`:''}</span><span class="pl-lx">${esc(amS(d2a(l.dec)))}</span></li>`};
 function renderParlays(){const X=(TODAY&&W&&W.parlays)||{},XS=TODAY&&XP?(XP.cross||[]).filter(t=>t.sports.includes(SPORT)):[],C=(X.cross||[]).concat(XS),G=X.sgp||[],sec=$('sec-parlays');sec.hidden=!GM.length&&!C.length;
   const q=t=>DQ(...t.legs.flatMap(l=>[l.player,l.team,...QG(l.game)]));
   let h='';
@@ -293,7 +309,7 @@ function renderParlays(){const X=(TODAY&&W&&W.parlays)||{},XS=TODAY&&XP?(XP.cros
   if(G.length)h+=`<h3 class="pl-gh">Same game · correlation only</h3><div class="pl-row">${G.map(t=>`<article class="pl gated"${q(t)}><div class="pl-hd"><span class="pl-nm">${t.n}-leg same game</span><span class="tg">No EV shown</span></div><ol class="pl-legs">${t.legs.map(legLine).join('')}</ol><div class="pl-ft"><span class="pl-pay">Hit together ${(+t.link||1).toFixed(2)}× as often as chance</span></div></article>`).join('')}</div><p class="fine">A book pays less than the legs multiplied together when they go together. No EV or stake shows until a real same-game price is available.</p>`;
   if(!h)h='<div class="empty slim"><b>No parlays right now</b><span>A ticket needs two or three bets from different games, each +2% EV or better at a posted price.</span></div>';
   else h+='<p class="fine">Every leg is its own LOCK or PLAY. Tickets under +3% EV are dropped, stakes are ⅛ Kelly from 0.25u to 0.50u, and no player or game is on more than two. Parlays stay out of the single-bet record.</p>';
-  $('parlays').innerHTML=h}
+  put($('parlays'),h)}
 
 /* ---- filter bars */
 function bars(){const pil=(k,v,n,x)=>`<button type="button" class="pil${x?' cf':''}" data-k="${k}" data-v="${esc(v)}" aria-pressed="${ST[k]===v}"${x||''}>${n}</button>`;
@@ -309,17 +325,25 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
 /* ---- one draw */
 function mode(){const m=TODAY&&W?W.mode:null,R=document.documentElement;R.classList.toggle('m-cfp',m==='cfp');R.classList.toggle('m-mm',m==='mm');
   const k=$('mh-mode');if(k){k.hidden=!m;k.innerHTML=m==='cfp'?'<b>CFP</b> College Football Playoff':m==='mm'?'<b>MM</b> March Madness':''}}
+/* Engine Details (record, post-mortem, settings, ledger) are built when they are first opened */
+let EG=null;const engine=D=>{EG=D;const e=$('engine');if(!e||e.open){EG=null;renderEngine(D)}};
+document.addEventListener('toggle',e=>{if(e.target.id==='engine'&&e.target.open&&EG){const D=EG;EG=null;renderEngine(D)}},true);
 function render(D){CUR=D;const day=D.slate_date;TODAY=isCur(day);build(D);mode();
   document.documentElement.dataset.state=GM.length?'live':'off';
   if($('nc')){const now=Date.now(),seen={};window.__ncExtra=(D.slate||[]).filter(r=>r.start_utc&&r.event).map(r=>({name:String(r.event),prelims:utcS(r.start_utc)})).filter(e=>{const t=Date.parse(e.prelims);if(!(t>now)||seen[e.name])return false;seen[e.name]=1;return true})}
   if(CONF.sched&&Array.isArray(CONF.sched.t)&&Array.isArray(D.next_checks))for(const c of D.next_checks){const m=Date.parse(c),n=Date.now();if(!(m>n&&m-n<864e5))continue;const h=new Date(m).toLocaleTimeString('en-GB',{timeZone:'America/Los_Angeles',hour:'2-digit',minute:'2-digit'});if(!CONF.sched.t.includes(h))CONF.sched.t.push(h)}
-  bars();const top=renderTop();renderHeld(D,TODAY?(D.slate||[]).filter(r=>r.kind!=='prop'):[],TODAY);renderParlays();renderGames();renderEngine(D);
+  bars();const top=renderTop();renderHeld(D,TODAY?(D.slate||[]).filter(r=>r.kind!=='prop'):[],TODAY);renderParlays();renderGames();engine(D);
   window.SuiteSearch&&SuiteSearch.refresh();
   $('tp-date').textContent=dayL(TODAY?day:todayPT());
   $('tp-sum').innerHTML=GM.length?`<span><b class="n">${top.n}</b> ${top.n===1?'bet':'bets'}</span><span><b class="n">${top.u?u2(top.u):'0u'}</b> staked</span><span><b class="n">${GM.length}</b> ${GM.length===1?NOUN:NOUN+(NOUN==='match'?'es':'s')}</span>`:`<span>${day&&!TODAY?'Last slate '+esc(dayL(day)):'No slate today'}</span>`;
   $('tp-upd').textContent=D.last_logged_utc?`Updated ${ptD(D.last_logged_utc)}${(D.stages||[]).includes('pre_lock')?' · pre-lock':(D.stages||[]).length?' · morning lines':''}`:'Waiting for the first run'}
 let H0=false;
-function redraw(){if(!CUR)return;build(CUR);const y=scrollY;renderTop();renderGames();renderParlays();window.SuiteSearch&&SuiteSearch.refresh();scrollTo(0,y)}
+let SOFT=false;                                                          // a live refresh writes into the cards on screen instead of drawing them again
+function put(el,h){if(SOFT)WR.morph(el,h);else el.innerHTML=h}
+/* what the cards on this page show of the running games: another league's scores change nothing here, so nothing is worked out for them */
+const st1=o=>o?[o.i,o.st,o.d,o.a.sc,o.h.sc,o.a.fn,o.h.fn,o.ck2?o.ck2.run+o.ck2.sfx:'',o.fb?Object.values(o.fb).join():'',o.a.sv,(WR.live.box.get(String(o.i))||{}).at].join('~'):'';
+let SIG='';const sig=()=>WR.live.mode+GM.map(g=>st1(WR.live.games.get(String(g.id)))).join('|')+XL().map(l=>st1(legGameO(l))).join('|');
+function redraw(){if(!CUR)return;const s=sig();if(s===SIG)return;SIG=s;build(CUR);SOFT=true;try{renderTop();renderGames();renderParlays()}finally{SOFT=false}window.SuiteSearch&&SuiteSearch.refresh()}
 function hashJump(){const m=/^#g-([\w-]+)$/.exec(location.hash);if(m)jump(m[1])}
 addEventListener('hashchange',hashJump);
 function renderEngine(D){
@@ -382,14 +406,14 @@ for(const im of document.querySelectorAll('.mh-img')){const fb=()=>im.parentNode
 let WTS=null,DASH=null,TK=null;
 const ASP=hasArt?fetch('art/assets.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null);
 const J=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-if(!CONF.no_weights)J('weights.json').then(w=>{WTS=w;if(DASH)renderCfg(DASH)});
+if(!CONF.no_weights)J('weights.json').then(w=>{WTS=w;if(DASH&&!EG)renderCfg(DASH)});
 /* load(): the page's own dash.json (unchanged file, unchanged fields) plus war.json (scores, polls, fair lines, tickets). Without war.json
    the board still draws every pick; only scores, polls, conferences and tickets are missing. */
-function load(o){o=o||{};return Promise.all([fetch(o.dash||CONF.dash||'dash.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+function load(o){o=o||{};return Promise.all([(o.dash||CONF.dash?fetch(o.dash||CONF.dash,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}):WR.dash(DASH))
     .then(D=>CONF.csv&&!(isCur(D.slate_date)&&(D.slate||[]).length&&(D.ledger||[]).length)?fetch(CONF.csv,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>t?fromCSV(D,parseCSV(t)):D).catch(()=>D):D),J(o.war||'war.json'),ASP,CONF.no_weights?J((window.WR_ART||'')+'data/parlays.json'):null])
   .then(([D,w,a,xp])=>{XP=xp&&xp.v===1?xp:null;if(a&&(a.teams||a.players))AS={teams:{},players:{},flags:{},...a};indexAS();DASH=D;W=w&&w.v===1&&w.sport===SPORT?w:null;OPEN.clear();PF.clear();ALLP.clear();ST={time:'all',conf:'All'};
-    WR.live.games.clear();if(W){WR.live.saved=W.generated_utc;WR.live.add(W.games);WR.live.add(W.tick||[])}
-    render(D);decorateRecent();if(!TK){TK=WR.ticker($('tk'),{sport:SPORT,jump});WR.live.on(redraw)}else TK.draw();WR.start();hashJump()})
+    window.WR_HS=(W&&W.hs)||{};WR.live.games.clear();if(W){for(const o of W.games)for(const t of [o.a,o.h])for(const n of [t.n,t.a])WRM.learn(SPORT,isInd?'player':'team',n,t.id);WR.live.saved=W.generated_utc;WR.live.add(W.games);WR.live.add(W.tick||[])}
+    render(D);decorateRecent();if(!TK){TK=WR.ticker($('tk'),{sport:SPORT,jump});WR.live.on(redraw)}else TK.draw();WR.start(SPORT);hashJump()})
   .catch(e=>{console.warn('board',e);$('top').innerHTML='<div class="empty"><b>Board offline</b><span>Could not load the latest picks. The next scheduled run rewrites them.</span></div>';$('sec-parlays').hidden=true;$('slate').innerHTML=''})}
 window.SuiteBoard={load,jump};
 if(!CONF.preview)load();
@@ -397,7 +421,7 @@ if(!CONF.preview)load();
 function leadFor(lab,act){const P=[...Object.keys(AS.players||{}),...Object.keys(AS.flags||{})].find(n=>lab===n||lab.startsWith(n+' '));if(P)return HS(P,'',24);
   const names=Object.keys(AS.teams||{}).sort((x,y)=>y.length-x.length);const t=names.find(n=>lab.startsWith(n+' '));if(t)return TL(t,20);
   const sg=splitGame(String(act||'').replace(/\s\d+(?=\s|$)/g,''));if(sg)return TL(sg[0],20)+TL(sg[1],20);return''}
-function decorateRecent(){if(!hasArt)return;const host=document.getElementById('record-sec');if(!host)return;
+function decorateRecent(){if(!hasArt)return;const host=document.getElementById('record-sec');if(!host){document.addEventListener('wr-record',decorateRecent,{once:true});return}
   const run=()=>{for(const li of host.querySelectorAll('.rc-list li')){if(li.dataset.dec)continue;const l=li.querySelector('.rc-lab');if(!l)continue;li.dataset.dec='1';
     const h=leadFor(l.textContent.trim(),(li.querySelector('.rc-act')||{}).textContent);if(h)l.insertAdjacentHTML('afterbegin',`<span class="rc-lead">${h}</span>`)}};
   run();new MutationObserver(run).observe(host,{childList:true,subtree:true})}

@@ -33,9 +33,8 @@ h1 span{color:var(--mut);font-weight:700}
 @media (hover:hover){.lc:hover{border-color:var(--line2)}}
 .lc-hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .lg{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line)}
-.lg img{width:34px;height:34px;object-fit:contain;display:block}
+.lg .lgi{width:34px;height:34px;object-fit:contain;display:block}
 .lg svg{width:28px;height:28px;color:var(--a)}
-.lg .mono{font-size:12px;font-weight:800;color:var(--a)}
 .lc-n{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .lc-d{font-size:12.5px;color:var(--mut);font-weight:600}
 .go{width:18px;height:18px;stroke:var(--dim);fill:none;stroke-width:2}
@@ -49,9 +48,11 @@ h1 span{color:var(--mut);font-weight:700}
 .mu-r{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
 .mu-r .at{color:var(--dim);font-weight:600}
 .tl{width:20px;height:20px;object-fit:contain;flex:none}
-.tlp{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:5px;background:color-mix(in srgb,var(--tc,#3A4256) 70%,#000);
-  color:#fff;font-size:8.5px;font-weight:800;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .mu-r .nm{overflow:hidden;text-overflow:ellipsis}
+.ms{font-weight:800;font-size:13.5px;padding:0 3px;flex:none}.mc{margin-left:auto;padding-left:6px;flex:none;font-size:11.5px;font-weight:700;color:var(--mut)}.mc.on{color:#FF8A8D}
+.lvp{display:inline-flex;align-items:center;gap:5px;vertical-align:3px;margin-left:8px;height:19px;padding:0 8px;border-radius:999px;background:rgba(255,90,95,.16);color:#FF8A8D;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.lvp[hidden]{display:none}.lvp::before{content:"";width:6px;height:6px;border-radius:50%;background:#FF5A5F;animation:lvp 1.6s ease-in-out infinite}
+@keyframes lvp{50%{opacity:.25;transform:scale(.75)}}@media (prefers-reduced-motion:reduce){.lvp::before{animation:none}}
 .st{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .st .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
 .st.live .dot{background:var(--ok)}.st.live .k{color:var(--ok)}
@@ -62,7 +63,7 @@ footer{margin-top:18px;padding:12px 2px 0;border-top:1px solid var(--line);displ
   font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
 footer b{color:var(--mut)}
 </style>
-<link rel="stylesheet" href="ui/suite-motion.css"><link rel="stylesheet" href="ui/ticker.css"></head><body data-sport="hub">
+<link rel="stylesheet" href="ui/suite-motion.css?v=36dba548"><link rel="stylesheet" href="ui/ticker.css?v=36dba548"></head><body data-sport="hub">
 <nav class="tk" id="tk" aria-label="Scores"></nav>
 <div class="cd" id="cd" role="status" aria-live="off"></div>
 <main>
@@ -79,8 +80,10 @@ footer b{color:var(--mut)}
 <footer id="ft"></footer>
 </main>
 <script>window.WR_URLS=Object.fromEntries('nfl nba cfb cbb nhl mlb wnba soccer ufc tennis'.split(' ').map(s=>[s,s+'.html']))</script>
-<script src="ui/suite-motion.js"></script>
-<script src="ui/ticker.js"></script>
+<script src="ui/suite-motion.js?v=36dba548"></script>
+<script src="ui/media.js?v=36dba548"></script>
+<script src="ui/live.js?v=36dba548"></script>
+<script src="ui/ticker.js?v=36dba548"></script>
 <script>
 {
 /* fixed facts only: names, colours, run times. Counts, matchups and logos come from data/<sport>.json */
@@ -92,9 +95,7 @@ const TZ='America/Los_Angeles';
 const fmt=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
 const pp=ms=>{const o={};for(const x of fmt.formatToParts(new Date(ms)))if(x.type!=='literal')o[x.type]=+x.value;if(o.hour===24)o.hour=0;return o};
 const toUTC=(y,mo,d,h,mi)=>{const want=Date.UTC(y,mo-1,d,h,mi);let g=want+8*36e5;for(let i=0;i<3;i++){const p=pp(g);g+=want-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)}return g};
-const nextRun=(sc,now)=>{const T=sc.t.map(x=>x.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const p=pp(now);
-  for(let k=0;k<400;k++){const dt=new Date(Date.UTC(p.year,p.month-1,p.day+k,12)),y=dt.getUTCFullYear(),mo=dt.getUTCMonth()+1,d=dt.getUTCDate();
-    if(sc.m&&!sc.m.includes(mo))continue;for(const [h,mi] of T){const u=toUTC(y,mo,d,h,mi);if(u>now)return u}}return null};
+const nextRun=(sc,now)=>SuiteCountdown.nextRun(sc,now);
 const tOnly=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
 const dayT=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',hour:'numeric',minute:'2-digit'});
 const monD=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'short',day:'numeric'});
@@ -103,22 +104,32 @@ const todayPT=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ});
 const when=(ms,now)=>window.SuiteTime?SuiteTime.smart(ms,now):new Date(ms).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
 const two=n=>String(n).padStart(2,'0');
 const dur=s=>{s=Math.max(0,Math.round(s/1000));const d=Math.floor(s/86400);s-=d*86400;return (d?d+'d ':'')+two(Math.floor(s/3600))+':'+two(Math.floor(s%3600/60))+':'+two(s%60)};
-const off=(sc,now)=>sc.m&&!sc.m.includes(pp(now).month);
+const off=(sc,now)=>SuiteCountdown.offMonth(sc,now);
 const tm=(k,n)=>{n=String(n??'');const x=(LOGO[k]||{})[n];const a=(x&&x[0])||(n.length<=4?n:n.split(/\s+/).slice(0,3).map(w=>w[0]||'').join('').toUpperCase());return {n,a,c:x?x[1]:'',f:x&&x[2]?x[2]:null}};
-const tl=t=>t.f?`<img class="tl" src="${esc(t.f)}" alt="" loading="lazy" decoding="async" data-ab="${esc(t.a)}" data-c="${esc(t.c||'#3A4256')}">`:`<span class="tlp" style="--tc:${esc(t.c||'#3A4256')}">${esc(t.a)}</span>`;
+const tl=(t,k,o)=>WRM.img({s:k,kind:k==='ufc'||k==='tennis'?'player':'team',id:(/(\d+)\.(?:png|webp)$/.exec(t.f||'')||[])[1]||(o&&o.id)||'',abbr:t.a||(o&&o.a),name:t.n,src:[t.f,o&&o.lg],cls:'tl',w:20});
 const arrow='<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7"/></svg>';
 let F='all';
+/* one matchup of a card: as before until the game starts, then its score, and a running clock while it is on */
+const mg=(k,i)=>{const id=(S[k].mi||[])[i];return id?WR.live.games.get(String(id)):null};
+function muIn(k,p,i){const [a,h]=p.map(n=>tm(k,n)),o=mg(k,i),on=o&&o.st!=='pre'&&!o.off&&WR.live.mode==='live',sc=t=>`<b class="ms${WR.flash(t)}">${esc(t.sc??'')}</b>`,nm=(t,x)=>`<span class="nm">${esc(on&&t.n.length>9&&x.a.length<=6?x.a:t.n)}</span>`;
+  if(!on)return `${tl(a,k,o&&o.a)}<span class="nm">${esc(a.n)}</span><span class="at">${k==='soccer'?'vs':'@'}</span>${tl(h,k,o&&o.h)}<span class="nm">${esc(h.n)}</span>`;
+  return `${tl(a,k,o&&o.a)}${nm(a,o.a)}${sc(o.a)}<span class="at">${k==='soccer'?'vs':'@'}</span>${tl(h,k,o&&o.h)}${nm(h,o.h)}${sc(o.h)}<span class="mc${o.st==='in'?' on':''}">${o.st==='in'?WR.clock(o):esc(o.d||'Final')}</span>`}
+const muRow=(k,p,i)=>`<div class="mu-r" data-m="${k}|${i}">${muIn(k,p,i)}</div>`;
+/* live scores write into the cards already on screen */
+function liveCards(){const n={};for(const o of WR.live.games.values())if(o.st==='in')n[o.s]=(n[o.s]||0)+1;const on=WR.live.mode==='live';
+  for(const e of document.querySelectorAll('[data-lp]')){const c=on?n[e.dataset.lp]||0:0,t=c+' live';e.hidden=!c;if(c&&e.textContent!==t)e.textContent=t}
+  for(const e of document.querySelectorAll('[data-m]')){const [k,i]=e.dataset.m.split('|');if(S[k].mu[i])WR.morph(e,muIn(k,S[k].mu[i],+i))}}
 function card(k){const s=S[k],today=todayPT(),cur=s.slate===today;
-  const lg=s.logo?`<img src="${esc(s.logo)}" alt="${esc(s.name)} logo">`:s.svg?s.svg:`<span class="mono">${esc(s.name)}</span>`;
+  const lg=s.logo?WRM.img({s:k,kind:'badge',id:k,name:s.name,alt:s.name+' logo',src:s.logo,cls:'lgi',w:34}):s.svg||'';
   const n=(v,l)=>v==null?`<div class="na"><b>–</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`;
   const sl=s.slate?(cur?"Today's slate":'Last slate · '+dayL(s.slate)):'No slate logged yet';
-  const mu=s.games&&s.mu.length?`<div class="mu">${s.mu.map(p=>p.map(n=>tm(k,n))).map(([a,h])=>`<div class="mu-r">${tl(a)}<span class="nm">${esc(a.n)}</span><span class="at">${k==='soccer'?'vs':'@'}</span>${tl(h)}<span class="nm">${esc(h.n)}</span></div>`).join('')}</div>`:'';
+  const mu=s.games&&s.mu.length?`<div class="mu">${s.mu.map((p,i)=>muRow(k,p,i)).join('')}</div>`:'';
   return `<a class="lc" data-k="${k}" style="--a:${esc(s.acc)}" href="${esc(WR.url(k)||s.url)}"${WR.same?'':' target="_blank" rel="noopener"'} aria-label="Open the ${esc(s.name)} dashboard">
-  <div class="lc-hd"><span class="lg">${lg}</span><div><div class="lc-n">${esc(s.name)}</div><div class="lc-d">${esc(s.desc)}</div></div>${arrow}</div>
+  <div class="lc-hd"><span class="lg">${lg}</span><div><div class="lc-n">${esc(s.name)}<span class="lvp" data-lp="${k}" hidden></span></div><div class="lc-d">${esc(s.desc)}</div></div>${arrow}</div>
   <div class="lc-sl">${esc(sl)}</div><div class="ct">${n(s.games,'games')}${n(s.plays,'plays')}${n(s.props,'props')}</div>${mu}
   <div class="st" data-st="${k}"><span class="dot"></span><span class="k"></span><span class="nx"></span></div></a>`}
 function draw(){const ks=ORDER.filter(k=>F==='all'||(F==='plays'?S[k].plays>0:S[k].props!=null));
-  document.getElementById('g').innerHTML=ks.length?ks.map(card).join(''):`<div class="empty">${F==='plays'?'No league logged a LOCK or PLAY bet on its last slate.':'No leagues match.'}</div>`;tick(true)}
+  WR.morph(document.getElementById('g'),ks.length?ks.map(card).join(''):`<div class="empty">${F==='plays'?'No league logged a LOCK or PLAY bet on its last slate.':'No leagues match.'}</div>`);tick(true);liveCards()}
 function tick(force){if(document.hidden&&!force)return;const now=Date.now(),today=todayPT();let soon=null,sk='';
   for(const k of ORDER){const s=S[k],nx=nextRun(s.sched,now);if(nx&&(!soon||nx<soon)){soon=nx;sk=k}
     const el=document.querySelector(`[data-st="${k}"]`);if(!el)continue;const o=off(s.sched,now),live=!o&&s.slate===today&&s.games>0;
@@ -132,9 +143,8 @@ function foot(){const errs=ORDER.reduce((a,k)=>a+(S[k].errors||0),0),notes=ORDER
 const snap=ORDER.reduce((a,k)=>(S[k].gen||'')>a?S[k].gen:a,''),snapS=snap?snap.replace(/(\d)$/,'$1Z'):'',snapT=snapS?(window.SuiteTime?SuiteTime.dateTime(snapS):new Date(snapS).toLocaleString()):'';
 document.getElementById('ft').innerHTML=`<span><b>${esc(DATA.core.toUpperCase())}</b> · ${errs} errors${notes?` · ${notes} data notices`:''}</span><span>Slate counts as of ${esc(snapT)} · times in your time zone</span>`}
 window.SuiteCountdown&&SuiteCountdown.mount(document.getElementById('cd'),{sources:ORDER.map(k=>({name:S[k].name,t:S[k].sched.t,m:S[k].sched.m})),label:'Next run',offLabel:'Off-season · next check',showName:true});
-foot();draw();setInterval(tick,1000);
+foot();draw();setInterval(tick,15000);
 const num=v=>v==null?null:(Number.isFinite(+v)?+v:null),str=v=>v==null?null:String(v);
-document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||!t.classList.contains('tl'))return;const s=document.createElement('span');s.className='tlp';s.style.setProperty('--tc',t.dataset.c||'#3A4256');s.textContent=t.dataset.ab||'';t.replaceWith(s)},true);
 const load=()=>Promise.all([...ORDER.map(k=>fetch('data/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
   if(!d||d.v!==1||d.sport!==k)return;const s=S[k];
   s.slate=str(d.slate);s.gen=str(d.gen);s.synced_utc=str(d.synced_utc);s.games=num(d.games)||0;s.plays=num(d.plays)||0;s.props=k==='cfb'||k==='cbb'||k==='soccer'||k==='ufc'||k==='tennis'?null:num(d.props);
@@ -142,7 +152,7 @@ const load=()=>Promise.all([...ORDER.map(k=>fetch('data/'+k+'.json',{cache:'no-s
   {const V=x=>(String(x).match(/\d+/g)||[]).map(Number),a=V(d.core),b=V(DATA.core),i=[0,1,2].find(i=>(a[i]||0)!==(b[i]||0));if(d.core&&i!=null&&(a[i]||0)>(b[i]||0))DATA.core=String(d.core).slice(0,30)}
   if(d.lg&&typeof d.lg==='object')LOGO[k]=Object.fromEntries(Object.entries(d.lg).filter(([,x])=>Array.isArray(x)&&/^s\/[a-z]+\/art\/[\w./-]+$/.test(String(x[2]))));
   if(Array.isArray(d.tick)){WR.live.add(d.tick);if(!WR.live.saved||d.synced_utc>WR.live.saved)WR.live.saved=d.synced_utc}
-  s.mu=Array.isArray(d.mu)?d.mu.slice(0,3).filter(p=>Array.isArray(p)&&p.length===2):[]}))]).then(()=>{foot();draw();if(!TK)TK=WR.ticker(document.getElementById('tk'),{});else TK.draw();WR.start()});let TK=null;document.addEventListener('visibilitychange',()=>tick());
+  s.mi=Array.isArray(d.mi)?d.mi:[];s.mu=Array.isArray(d.mu)?d.mu.slice(0,3).filter(p=>Array.isArray(p)&&p.length===2):[]}))]).then(()=>{foot();draw();if(!TK){TK=WR.ticker(document.getElementById('tk'),{});WR.live.on(liveCards)}else TK.draw();WR.start()});let TK=null;document.addEventListener('visibilitychange',()=>tick());
 window.SuiteBoard={load};if(!window.WR_PREVIEW)load();
 }
 </script>

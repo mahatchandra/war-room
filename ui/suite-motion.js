@@ -18,10 +18,14 @@
   const pp=ms=>{const o={};for(const x of fmt.formatToParts(new Date(ms)))if(x.type!=='literal')o[x.type]=+x.value;if(o.hour===24)o.hour=0;return o};
   const toUTC=(y,mo,d,h,mi)=>{const want=Date.UTC(y,mo-1,d,h,mi);let t=want+8*36e5;for(let i=0;i<3;i++){const p=pp(t);t+=want-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)}return t};
   const two=n=>String(n).padStart(2,'0');
-  function nextRun(src,now){const T=(src.t||[]).map(x=>x.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(!T.length)return null;const p=pp(now);
+  function nextRun_(src,now){const T=(src.t||[]).map(x=>x.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(!T.length)return null;const p=pp(now);
     for(let k=0;k<400;k++){const dt=new Date(Date.UTC(p.year,p.month-1,p.day+k,12)),y=dt.getUTCFullYear(),mo=dt.getUTCMonth()+1,d=dt.getUTCDate();
       if(src.m&&!src.m.includes(mo))continue;for(const [h,mi] of T){const u=toUTC(y,mo,d,h,mi);if(u>now)return u}}return null}
-  const offMonth=(src,now)=>!!(src.m&&!src.m.includes(pp(now).month));
+  /* the answer holds until that run starts, so it is kept: working it out takes hundreds of calendar conversions, too many for every second */
+  const MEM=new WeakMap();function nextRun(src,now){let L=MEM.get(src);const n=(src.t||[]).length;if(L){const c=L.find(c=>c.n===n&&now>=c.a&&now<c.v);if(c)return c.v}else MEM.set(src,L=[]);
+    const v=nextRun_(src,now);if(v){L.unshift({a:now,v,n});if(L.length>4)L.pop()}return v}
+  let MO=[0,0];const month=now=>{const k=Math.floor(now/6e4);if(MO[0]!==k)MO=[k,pp(now).month];return MO[1]};
+  const offMonth=(src,now)=>!!(src.m&&!src.m.includes(month(now)));
 
   /* SuiteTime: every clock time a page shows, in the viewer's own time zone with its short name (PT, ET, GMT+1 ...).
      Run schedules stay anchored to America/Los_Angeles instants, so a countdown reads the same everywhere.
