@@ -216,7 +216,7 @@ function inWin(t){if(ST.time==='all')return true;const m=WR.ms(t),n=Date.now();r
 const inConf=g=>ST.conf==='All'||(ST.conf==='Top 25'?g.any25:g.cf.includes(ST.conf));
 function topCard(b){const g=b.g,vs=g.o&&g.o.st!=='pre'?`${esc(AB(g,'a'))} <b class="ts${WR.flash(g.o.a)}">${esc(g.o.a.sc??'')}</b> · ${esc(AB(g,'h'))} <b class="ts${WR.flash(g.o.h)}">${esc(g.o.h.sc??'')}</b>`:esc(matchup({game:g.key,away:g.a,home:g.h}));
   const lead=b.player?`<div class="pp-hs">${face(b.player,b.team,44)}</div>`:`<div class="pk-lg">${LG(g,'a',30)}${LG(g,'h',30)}</div>`;
-  return `<article class="pk bk t-${esc(b.tier)}${g.c1?' cs':''}${isPO(g)?' po':''}" ${stripe(g)}${DQ(b.player,b.team,g.a,g.h,...QG(matchup({game:g.key,away:g.a,home:g.h})))} data-jump="${esc(g.id)}">${lead}
+  return `<article class="pk bk t-${esc(b.tier)}${g.c1?' cs':''}${isPO(g)?' po':''}" ${stripe(g)}${DQ(b.player,b.team,g.a,g.h,...QG(matchup({game:g.key,away:g.a,home:g.h})))} data-jump="${esc(g.id)}" data-eye="${esc(g.id)}">${lead}
   <div class="pk-main"><div class="pk-match"><span>${vs}</span>${when(g)}</div><button class="pk-pick" type="button">${esc(b.label)} <span class="px">${esc(amS(b.price))}</span></button>
   <div class="pk-sub"><span>Model ${pct0(b.p)}</span>${b.flag?`<span class="cal">⚑ ${esc(b.flag)}</span>`:''}</div>${sweatB(b)}</div>
   <div class="pk-side">${evB(b.ev,b.tier)}<div class="pk-t2">${b.res?resB(b.res):badge(b.tier)}${stk(b.stake)}</div></div></article>`}
@@ -267,7 +267,7 @@ function propsBox(g){if(!g.props.length)return'';const f=PF.get(g.id)||'all',F=(
   ${L.length>SHOW&&!all?`<button type="button" class="lk sa" data-all="1">Show all (${L.length})</button>`:''}</div>`}
 function gameCard(g){const o=g.o,cells=lineCells(g),nb=g.bets.length,q=g.props.filter(q=>!q.live||num(q.ev)>0),empty=!nb&&!q.length&&!g.lean.length;
   const top=g.bets.some(b=>b.tier==='LOCK')?'LOCK':nb?'PLAY':'';
-  const tag=(o&&o.rd?`<span class="bd rd">${esc(o.rd)}</span>`:'')+(g.t25&&!(o&&o.a.sd)?'<span class="bd t25">Top 25</span>':'')+(o&&o.k==='bowl'&&o.nt?`<span class="bd">${esc(o.nt)}</span>`:'');
+  const tag=(o&&o.rd?`<span class="bd rd">${esc(o.rd)}</span>`:'')+(g.t25&&!(o&&o.a.sd)?'<span class="bd t25">Top 25</span>':'')+(o&&o.k==='bowl'&&o.nt?`<span class="bd bw">${esc(o.nt)}</span>`:'');
   const cl=[...new Set(g.cf.filter(Boolean))].map(confL).join('');
   const verdict=nb?`<span class="vd ${top}">${nb} ${nb===1?'bet':'bets'}</span>`:g.held?'<span class="vd held">Held · Injury/News Check</span>':empty?`<span class="vd no">${g.rs.length?'No qualifying plays':'No line logged'}</span>`:`<span class="vd lo">${g.lean.length?'Small edge':'Targets'}</span>`;
   const ball=o&&o.fb&&WR.live.mode==='live'?o.fb:null,has=s=>ball&&ball.pos&&ball.pos===o[s].id?'<svg class="bl" viewBox="0 0 24 24" width="15" height="15" role="img" aria-label="Has the ball"><path d="M3 12c3-6 15-6 18 0-3 6-15 6-18 0z" fill="#C77B3B"/><path d="M8.5 12h7M10.5 10.6v2.8M13.5 10.6v2.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>':o&&o.st==='in'&&o[s].sv?'<i class="sv-d" title="Serving"></i>':'';
@@ -275,7 +275,7 @@ function gameCard(g){const o=g.o,cells=lineCells(g),nb=g.bets.length,q=g.props.f
   const short=empty&&cells.length?`<span class="ls">${esc(lineText(g))}</span>`:'';
   const dq=DQ(g.a,g.h,...QG(matchup({game:g.key,away:g.a,home:g.h})),...((o&&[o.a.a,o.h.a,o.a.n,o.h.n])||[]),...g.props.map(q=>q.player));
   const isO=OPEN.has(g.id)?OPEN.get(g.id):nb>0&&!(o&&o.st==='post');
-  return `<details class="gm${empty?' mt':''}${nb?' has-play':''}${g.t25&&!isPO(g)?' au':''}${g.c1?' cs':''}${isPO(g)?' po':''}" id="g-${esc(g.id)}" data-id="${esc(g.id)}" ${stripe(g)}${dq}${isO?' open':''}>
+  return `<details class="gm${empty?' mt':''}${nb?' has-play':''}${g.t25&&!isPO(g)?' au':''}${g.c1?' cs':''}${isPO(g)?' po':''}" id="g-${esc(g.id)}" data-id="${esc(g.id)}" data-eye="${esc(g.id)}" ${stripe(g)}${dq}${isO?' open':''}>
   <summary><div class="gh">${when(g)}${ball?`${ball.rz?'<span class="bd rz">Red zone</span>':''}${ball.dn||ball.at?`<span class="dn">${esc([ball.dn,ball.at].filter(Boolean).join(' · '))}</span>`:''}`:''}${cl}${tag}${o&&o.tv&&o.st!=='post'?`<span class="tv">${esc(o.tv)}</span>`:''}<span class="ve">${verdict}<svg class="chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
   <div class="gt-r">${tm(g.a,'a')}<span class="gt-at">${o&&o.neu||vs!=='@'?'vs':'@'}</span>${tm(g.h,'h')}${short}</div>${empty?'':`<div class="lcs">${cells.join('')}</div>`}</summary>
   <div class="gb">${empty?(cells.length?`<div class="lcs">${cells.join('')}</div>`:'<p class="fine">The next run logs this game’s lines.</p>'):''}
@@ -287,10 +287,9 @@ function lineText(g){const s=best(g.rs,'spread'),o=best(g.rs,'total'),x=[];if(s&
 let HP=[];                                                             // each card's HTML as last written
 function renderGames(){const L=GM.filter(inConf),el=$('slate');$('slate-n').textContent=GM.length?GM.length+' '+(GM.length>1?NOUN+(NOUN==='match'?'es':'s'):NOUN):'';
   if(!GM.length){el.innerHTML=`<div class="empty slim"><b>Off day</b><span>${esc(T.none)}</span></div>`;return}
-  let day='';const P=L.map(g=>{const d=WR.T.day(g.t);let h='';if(d!==day){if(day||d!==WR.T.day(Date.now()))h=`<h3 class="dy">${esc(new Date(WR.ms(g.t)).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</h3>`;day=d}return h+gameCard(g)});
-  // a live refresh: only the cards whose own text changed are touched
-  if(SOFT&&P.length===HP.length&&L.every((g,i)=>HP[i].id===g.id)){L.forEach((g,i)=>{if(HP[i].h===P[i])return;const t=document.createElement('template');t.innerHTML=P[i];const n=t.content.querySelector('details.gm'),x=document.getElementById('g-'+g.id);if(x&&n)WR.one(x,n);HP[i].h=P[i]});return}
-  HP=L.map((g,i)=>({id:g.id,h:P[i]}));el.innerHTML=P.length?P.join(''):'<div class="empty slim"><b>No games in this view</b><span>Pick another conference to see more.</span></div>'}
+  let day='';if(SOFT&&L.length===HP.length&&L.every((g,i)=>HP[i].id===g.id)){L.forEach((g,i)=>{if(!DIRTY.has(g.id))return;const h=gameCard(g);if(HP[i].h===h)return;const x=document.getElementById('g-'+g.id);if(x){const t=document.createElement('template');t.innerHTML=h;WR.one(x,t.content.firstElementChild)}HP[i].h=h});return}
+  const P=L.map(g=>{const d=WR.T.day(g.t);let h='';if(d!==day){if(day||d!==WR.T.day(Date.now()))h=`<h3 class="dy">${esc(new Date(WR.ms(g.t)).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</h3>`;day=d}return [h,gameCard(g)]});
+  HP=L.map((g,i)=>({id:g.id,h:P[i][1]}));el.innerHTML=P.length?P.map(x=>x.join('')).join(''):'<div class="empty slim"><b>No games in this view</b><span>Pick another conference to see more.</span></div>'}
 function jump(id){let g=GM.find(x=>x.id===String(id));if(!g)return;if(!inConf(g)){ST.conf='All';bars();renderTop();renderGames()}
   const e=document.getElementById('g-'+g.id);if(!e)return;e.open=true;OPEN.set(g.id,true);const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
   e.scrollIntoView({block:'start',behavior:still?'auto':'smooth'});e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit');e.querySelector('summary').focus({preventScroll:true})}
@@ -301,7 +300,7 @@ const LEGS={CASHED:['Hit','c'],MISSED:['Missed','m'],PUSH:['Push','n']};
 const legLine=l=>{const other=l.sport&&l.sport!==SPORT,g=other?null:GM.find(x=>nk(x.key)===nk(l.game)),o=other?legGameO(l):g&&g.o,b=g&&BETS.find(b=>b.g===g&&nk(b.label)===nk(l.label)),res=(b&&b.res)||'';
   const q=l.player?{player:l.player,m:'prop',sd:l.side,ln:num(l.line),stat:statS(l.stat),aid:other?'':aidOf(l.player),saved:other?null:saved(l.player,statS(l.stat))}:{m:l.market,sd:l.side,ln:num(l.line)};
   const s=res?null:WR.status(q,o),k=s&&LEGS[s.k],on=o&&o.st==='in'&&WR.live.mode==='live',st=res?resB(res):k?`<span class="lvb ${k[1]}">${k[0]}</span>`:on?'<span class="lvb v">Live</span>':'';
-  return `<li>${other?`<span class="tks">${esc((WR.SP[l.sport]||[l.sport])[0])}</span>`:l.player?face(l.player,l.team,28):`<span class="pk-lg">${g?LG(g,'a',22)+LG(g,'h',22):''}</span>`}<span class="pl-leg">${esc(l.label)}<small>${esc(legGame({game:l.game,player:l.player||'x'})||l.game)} · ${g?when(g):o&&o.st!=='pre'?`<span class="gt${o.st==='in'?' lv':''}">${WR.clock(o)}</span>`:esc(WR.T.at(l.start_utc))}</small>${st||s?`<span class="lvr">${st}${s&&s.pct!=null&&!res?`<span class="sw${s.ok?' ok':s.k==='MISSED'?' no':''}"><i style="--w:${(s.pct*100).toFixed(0)}%"></i><span>${esc(s.txt)}</span></span>`:s&&s.txt?`<span class="lvt">${esc(s.txt)}</span>`:''}</span>`:''}</span><span class="pl-lx">${esc(amS(d2a(l.dec)))}</span></li>`};
+  return `<li${o?` data-eye="${esc(o.i)}"`:''}>${other?`<span class="tks">${esc((WR.SP[l.sport]||[l.sport])[0])}</span>`:l.player?face(l.player,l.team,28):`<span class="pk-lg">${g?LG(g,'a',22)+LG(g,'h',22):''}</span>`}<span class="pl-leg">${esc(l.label)}<small>${esc(legGame({game:l.game,player:l.player||'x'})||l.game)} · ${g?when(g):o&&o.st!=='pre'?`<span class="gt${o.st==='in'?' lv':''}">${WR.clock(o)}</span>`:esc(WR.T.at(l.start_utc))}</small>${st||s?`<span class="lvr">${st}${s&&s.pct!=null&&!res?`<span class="sw${s.ok?' ok':s.k==='MISSED'?' no':''}"><i style="--w:${(s.pct*100).toFixed(0)}%"></i><span>${esc(s.txt)}</span></span>`:s&&s.txt?`<span class="lvt">${esc(s.txt)}</span>`:''}</span>`:''}</span><span class="pl-lx">${esc(amS(d2a(l.dec)))}</span></li>`};
 function renderParlays(){const X=(TODAY&&W&&W.parlays)||{},XS=TODAY&&XP?(XP.cross||[]).filter(t=>t.sports.includes(SPORT)):[],C=(X.cross||[]).concat(XS),G=X.sgp||[],sec=$('sec-parlays');sec.hidden=!GM.length&&!C.length;
   const q=t=>DQ(...t.legs.flatMap(l=>[l.player,l.team,...QG(l.game)]));
   let h='';
@@ -340,10 +339,14 @@ function render(D){CUR=D;const day=D.slate_date;TODAY=isCur(day);build(D);mode()
 let H0=false;
 let SOFT=false;                                                          // a live refresh writes into the cards on screen instead of drawing them again
 function put(el,h){if(SOFT)WR.morph(el,h);else el.innerHTML=h}
-/* what the cards on this page show of the running games: another league's scores change nothing here, so nothing is worked out for them */
-const st1=o=>o?[o.i,o.st,o.d,o.a.sc,o.h.sc,o.a.fn,o.h.fn,o.ck2?o.ck2.run+o.ck2.sfx:'',o.fb?Object.values(o.fb).join():'',o.a.sv,(WR.live.box.get(String(o.i))||{}).at].join('~'):'';
-let SIG='';const sig=()=>WR.live.mode+GM.map(g=>st1(WR.live.games.get(String(g.id)))).join('|')+XL().map(l=>st1(legGameO(l))).join('|');
-function redraw(){if(!CUR)return;const s=sig();if(s===SIG)return;SIG=s;build(CUR);SOFT=true;try{renderTop();renderGames();renderParlays()}finally{SOFT=false}window.SuiteSearch&&SuiteSearch.refresh()}
+/* what a card shows of its running game. The clock's own text is left out: the one-second timer writes that. A pace moves with the clock, so it is worked out again each minute */
+const st1=o=>o?[o.st,o.off||'',o.ck2?'c'+o.ck2.sfx+(o.ck2.run?Math.ceil(WR.secs(o)/60):'='):o.d,o.a.sc,o.h.sc,o.a.fn,o.h.fn,o.a.w,o.h.w,o.fb?Object.values(o.fb).join():'',o.a.sv,(WR.live.box.get(String(o.i))||{}).at].join('~'):'';
+let SIG=new Map(),SIGX='',DIRTY=new Set();
+function redraw(){if(!CUR)return;const m=WR.live.mode,first=!SIG.size||SIG.get('')!==m;DIRTY=new Set();let shape=first;
+  for(const g of GM){const o=WR.live.games.get(String(g.id)),s=st1(o),w=SIG.get(g.id);if(s===w&&!first)continue;SIG.set(g.id,s);DIRTY.add(g.id);if((w||'').split('~',2).join()!==s.split('~',2).join())shape=true}
+  SIG.set('',m);const x=XL().map(l=>st1(legGameO(l))).join('|'),more=x!==SIGX;SIGX=x;if(!DIRTY.size&&!more)return;
+  if(shape)build(CUR);const mine=shape||GM.some(g=>DIRTY.has(g.id)&&(g.bets.length||g.lean.length||g.props.some(q=>q.live)));SOFT=true;try{if(mine)renderTop();renderGames();if(mine||more)renderParlays()}finally{SOFT=false}
+  if(shape||($('sq-in')||{}).value)window.SuiteSearch&&SuiteSearch.refresh()}
 function hashJump(){const m=/^#g-([\w-]+)$/.exec(location.hash);if(m)jump(m[1])}
 addEventListener('hashchange',hashJump);
 function renderEngine(D){

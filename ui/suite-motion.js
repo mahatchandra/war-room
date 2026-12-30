@@ -77,7 +77,7 @@
       setT(hm,(dd?dd+'d ':'')+two(Math.floor(s/3600))+':'+two(Math.floor(s%3600/60))+':');
       const sv=two(s%60);if(sv!==lastS){lastS=sv;ss.textContent=sv;flip=!flip;ss.className='cd-s '+(flip?'tk-a':'tk-b')}
       setT(w,'· '+(o.showName?b.s.name+' · ':'')+(isOff&&dd>=1?SuiteTime.date(b.n):SuiteTime.smart(b.n,now)))}
-    tick(true);const id=setInterval(tick,1000);document.addEventListener('visibilitychange',()=>tick(true));
+    let id=0;const go=()=>{clearInterval(id);if(document.hidden)return;tick(true);id=setInterval(tick,1000)};go();document.addEventListener('visibilitychange',go);
     return {stop(){clearInterval(id)},tick,nextRun:now=>{const b=pick(now==null?Date.now():now);return b&&b.n}}}
   /* mountEvent: a second bar with the same 28px geometry, counting down to the next dated event (UFC's next card).
      events = [{name, prelims, main, firm}] as UTC instants (firm:false = provisional times, shown as the date and "times TBC"); extra() may add events found in the page's own data. The countdown
@@ -100,6 +100,6 @@
       el.classList.remove('now');let s=Math.max(0,Math.round((b.t-now)/1000));const dd=Math.floor(s/86400);s-=dd*86400;
       setT(hm,(dd?dd+'d ':'')+two(Math.floor(s/3600))+':'+two(Math.floor(s%3600/60))+':');
       const sv=two(s%60);if(sv!==lastS){lastS=sv;ss.textContent=sv;flip=!flip;ss.className='cd-s '+(flip?'tk-a':'tk-b')}}
-    tick(true);const id=setInterval(tick,1000);document.addEventListener('visibilitychange',()=>tick(true));return {stop(){clearInterval(id)},tick}}
+    let id=0;const go=()=>{clearInterval(id);if(document.hidden)return;tick(true);id=setInterval(tick,1000)};go();document.addEventListener('visibilitychange',go);return {stop(){clearInterval(id)},tick}}
   g.SuiteCountdown={mount,mountEvent,nextRun,offMonth};g.SuiteTime=SuiteTime;
 })(window);

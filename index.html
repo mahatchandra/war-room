@@ -64,7 +64,7 @@ footer{margin-top:18px;padding:12px 2px 0;border-top:1px solid var(--line);displ
   font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
 footer b{color:var(--mut)}
 </style>
-<link rel="stylesheet" href="ui/suite-motion.css?v=36dba548"><link rel="stylesheet" href="ui/ticker.css?v=36dba548"></head><body data-sport="hub">
+<link rel="stylesheet" href="ui/suite-motion.css?v=207f9ddb"><link rel="stylesheet" href="ui/ticker.css?v=207f9ddb"></head><body data-sport="hub">
 <nav class="tk" id="tk" aria-label="Scores"></nav>
 <div class="cd" id="cd" role="status" aria-live="off"></div>
 <main>
@@ -81,10 +81,11 @@ footer b{color:var(--mut)}
 <footer id="ft"></footer>
 </main>
 <script>window.WR_URLS=Object.fromEntries('nfl nba cfb cbb nhl mlb wnba soccer ufc tennis'.split(' ').map(s=>[s,s+'.html']))</script>
-<script src="ui/suite-motion.js?v=36dba548"></script>
-<script src="ui/media.js?v=36dba548"></script>
-<script src="ui/live.js?v=36dba548"></script>
-<script src="ui/ticker.js?v=36dba548"></script>
+<script src="ui/suite-motion.js?v=207f9ddb"></script>
+<script src="ui/media.js?v=207f9ddb"></script>
+<script src="ui/feed.js?v=207f9ddb"></script>
+<script src="ui/live.js?v=207f9ddb"></script>
+<script src="ui/ticker.js?v=207f9ddb"></script>
 <script>
 {
 /* fixed facts only: names, colours, run times. Counts, matchups and logos come from data/<sport>.json */
@@ -144,7 +145,7 @@ function foot(){const errs=ORDER.reduce((a,k)=>a+(S[k].errors||0),0),notes=ORDER
 const snap=ORDER.reduce((a,k)=>(S[k].gen||'')>a?S[k].gen:a,''),snapS=snap?snap.replace(/(\d)$/,'$1Z'):'',snapT=snapS?(window.SuiteTime?SuiteTime.dateTime(snapS):new Date(snapS).toLocaleString()):'';
 document.getElementById('ft').innerHTML=`<span><b>${esc(DATA.core.toUpperCase())}</b> · ${errs} errors${notes?` · ${notes} data notices`:''}</span><span>Slate counts as of ${esc(snapT)} · times in your time zone</span>`}
 window.SuiteCountdown&&SuiteCountdown.mount(document.getElementById('cd'),{sources:ORDER.map(k=>({name:S[k].name,t:S[k].sched.t,m:S[k].sched.m})),label:'Next run',offLabel:'Off-season · next check',showName:true});
-foot();draw();setInterval(tick,15000);
+foot();draw();let TI=setInterval(tick,15000);
 const num=v=>v==null?null:(Number.isFinite(+v)?+v:null),str=v=>v==null?null:String(v);
 const load=()=>Promise.all([...ORDER.map(k=>fetch('data/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
   if(!d||d.v!==1||d.sport!==k)return;const s=S[k];
@@ -153,7 +154,7 @@ const load=()=>Promise.all([...ORDER.map(k=>fetch('data/'+k+'.json',{cache:'no-s
   {const V=x=>(String(x).match(/\d+/g)||[]).map(Number),a=V(d.core),b=V(DATA.core),i=[0,1,2].find(i=>(a[i]||0)!==(b[i]||0));if(d.core&&i!=null&&(a[i]||0)>(b[i]||0))DATA.core=String(d.core).slice(0,30)}
   if(d.lg&&typeof d.lg==='object')LOGO[k]=Object.fromEntries(Object.entries(d.lg).filter(([,x])=>Array.isArray(x)&&/^s\/[a-z]+\/art\/[\w./-]+$/.test(String(x[2]))));
   if(Array.isArray(d.tick)){WR.live.add(d.tick);if(!WR.live.saved||d.synced_utc>WR.live.saved)WR.live.saved=d.synced_utc}
-  s.mi=Array.isArray(d.mi)?d.mi:[];s.mu=Array.isArray(d.mu)?d.mu.slice(0,3).filter(p=>Array.isArray(p)&&p.length===2):[]}))]).then(()=>{foot();draw();if(!TK){TK=WR.ticker(document.getElementById('tk'),{});WR.live.on(liveCards)}else TK.draw();WR.start()});let TK=null;document.addEventListener('visibilitychange',()=>tick());
+  s.mi=Array.isArray(d.mi)?d.mi:[];s.mu=Array.isArray(d.mu)?d.mu.slice(0,3).filter(p=>Array.isArray(p)&&p.length===2):[]}))]).then(()=>{foot();draw();if(!TK){TK=WR.ticker(document.getElementById('tk'),{});WR.live.on(liveCards)}else TK.draw();WR.start()});let TK=null;document.addEventListener('visibilitychange',()=>{clearInterval(TI);if(document.hidden)return;tick();TI=setInterval(tick,15000)});
 window.SuiteBoard={load};if(!window.WR_PREVIEW)load();
 }
 </script>

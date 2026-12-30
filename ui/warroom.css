@@ -134,3 +134,7 @@ footer.foot{padding:18px max(18px,env(safe-area-inset-right)) calc(28px + env(sa
 /* ---- phone speed: cards off the screen are not laid out or painted until they come near it */
 #slate>.gm{content-visibility:auto;contain-intrinsic-size:auto 132px}#slate>.gm.mt{contain-intrinsic-size:auto 62px}
 .tl.ph,.cfl.ph{width:var(--ts,22px);height:var(--ts,22px)}.hs.ph{background:#1A2436}
+
+/* a drive under way needs the room the bowl's name takes on a phone */
+@media (max-width:560px){.gh .dn~.bw,.gh .dn~.tv{display:none}.gh:has(.dn){flex-wrap:wrap}}
+.pr.un .lvb.c{color:#06281B}.pr.un .sw.ok span{color:#EAFBF3}

@@ -84,6 +84,7 @@ function ticker(el,opt){opt=opt||{};const home=opt.sport||'';let F='all',L=[],Q=
   el.querySelector('select').addEventListener('change',e=>{F=e.target.value;draw()});
   document.addEventListener('visibilitychange',()=>{if(AN)document.hidden?AN.pause():AN.play()});
   const again=()=>{key='';draw()};still.addEventListener&&still.addEventListener('change',again);let rw=innerWidth,rt=0;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(again,200)});
+  live.peek=()=>{const b=v.getBoundingClientRect(),r=[];if(b.bottom<0)return r;for(const e of R.querySelectorAll('.s-in')){const c=e.getBoundingClientRect();if(c.right>b.left&&c.left<b.right+120)r.push(e.dataset.g)}return r};
   draw();live.on(draw);return {draw}}
 /* the board and the record both need dash.json: read and parsed once */
 let DP=null;const dash=again=>{if(!DP||again)DP=fetch('dash.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});return DP};

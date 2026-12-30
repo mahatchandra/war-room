@@ -47,3 +47,6 @@
 .ck{display:inline-block;min-width:2.35em;font-variant-numeric:tabular-nums}
 /* Reduce Motion: no rolling, the bar scrolls by hand */
 @media (prefers-reduced-motion:reduce){.tk-r{animation:none!important}.fsh{animation:none;outline:1px solid #34D399}.tk-v{overflow-x:auto;scrollbar-width:none;touch-action:auto}.tk-v::-webkit-scrollbar{display:none}}
+
+/* a live game ESPN has not answered for in a while */
+.sy{display:inline-block;margin-left:5px;padding:0 4px;border-radius:4px;border:1px solid #7A5B1E;color:#F5B84B;font-size:9.5px;font-weight:700;font-style:normal;line-height:1.4;letter-spacing:.02em;vertical-align:1px;font-variant-numeric:tabular-nums}.sy[hidden]{display:none}
