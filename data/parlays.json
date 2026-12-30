@@ -1,1 +1,1 @@
-{"cross":[],"sgp":[],"blocked":{"thin":0,"negative":0,"unproven":0,"exposure":0},"legs":0,"version":"suite-parlays 0.1 (2026-12-29, dry run)","rule":{"min_ev":0.03,"kelly":0.125,"cap":0.5,"day":1.0,"max_legs":3,"max_use":2},"v":1,"generated_utc":"2026-12-30T16:55:01Z"}
+{"cross":[],"sgp":[],"blocked":{"thin":0,"negative":0,"unproven":0,"exposure":0},"legs":0,"version":"suite-parlays 0.1 (2026-12-29, dry run)","rule":{"min_ev":0.03,"kelly":0.125,"cap":0.5,"day":1.0,"max_legs":3,"max_use":2},"v":1,"generated_utc":"2026-12-30T17:55:10Z"}
