@@ -1,0 +1,3 @@
+/* NBA · suite UI 1.17 dark theme: league accent only. Every surface, card and type rule lives in suite.css. */
+:root{--acc:#E0393E;--acc-ink:#FFFFFF;--tint:rgba(23,64,139,.38)}
+.mh-nba{--mh-lines:repeating-radial-gradient(circle at 100% 130%,rgba(255,255,255,.05) 0 1px,transparent 1px 56px)}

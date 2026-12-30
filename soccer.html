@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" class="sp-soccer">
+<head>
+<meta charset="utf-8">
+<base href="s/soccer/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Soccer Model Files</title>
+<meta name="claude:search" content="Soccer war room: a score ticker, the best bets of the day ranked by edge, every game with the model's own line next to the book's, player props and parlays.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../ui/base.css">
+<link rel="stylesheet" href="../../ui/record.css">
+<link rel="stylesheet" href="../../ui/suite.css">
+<link rel="stylesheet" href="../../ui/theme-soccer.css">
+<link rel="stylesheet" href="../../ui/masthead.css">
+<link rel="stylesheet" href="../../ui/suite-motion.css">
+<link rel="stylesheet" href="../../ui/ticker.css">
+<link rel="stylesheet" href="../../ui/warroom.css">
+</head>
+<body data-sport="soccer">
+<nav class="tk" id="tk" aria-label="Scores"></nav>
+<div class="cd" id="cd" role="status" aria-live="off"></div>
+<header class="hero mh mh-soccer">
+<div class="mh-in"><div class="mh-row"><span class="mh-logo mono"><span class="mh-mono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z"/><path d="M12 2.5v5.1M16.2 10.6l4.9-1.6M14.6 15.5l3 4.1M9.4 15.5l-3 4.1M7.8 10.6L2.9 9"/></svg></span></span><div class="mh-t"><div class="mh-kick"><span class="mh-lg">European Football</span><span class="mh-sep"> · </span><span id="tp-date"></span></div><h1>Soccer <b>Picks</b></h1><div class="mh-mode" id="mh-mode" hidden></div></div><a class="hub-l" href="../../hub.html">Hub</a></div></div>
+<div class="mh-bar"><div class="mh-bar-in"><div id="tp-sum"></div><div class="meta" id="tp-upd"></div></div></div>
+</header>
+<main class="app wrap">
+<section id="sec-top" aria-label="Top Board"><div class="sh"><h2>Top Board</h2><span class="cnt" id="top-n"></span></div><div class="pls" id="top-f" role="group" aria-label="Start time" hidden></div><div id="top"><div class="empty slim"><b>Loading today's board…</b></div></div><div id="top-more"></div></section>
+<section id="sec-slate" aria-label="Every Match"><div class="sh"><h2>Every Match</h2><span class="cnt" id="slate-n"></span></div><div id="slate"></div></section>
+<section id="sec-parlays" aria-label="Parlays"><div class="sh"><h2>Parlays</h2></div><div id="parlays"></div></section>
+<details class="engine" id="engine"><summary><span>Engine Details<small>Model record · nightly post-mortem · self-learning weights · ledger</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<div class="eg-body"><section id="record-sec" aria-label="Model record"><div class="rc-host"></div></section><div id="eng-ledger"></div><div id="eng-cfg"></div></div></details>
+</main>
+<footer class="foot wrap">Projections only. Not betting or financial advice. Times in your own time zone.</footer>
+<script id="conf" type="application/json">{"dash": "dash.json", "sport": "soccer", "label": "Soccer", "text": {"top": "Top Board", "props": "Player Props", "parlays": "Parlays", "slate": "Every Match", "winner": "Result", "spread": "Handicap", "total": "Goals"}, "logo_override": false, "cfg": [["MKT_W", "0.90"], ["PLAY gate", "+2.0% EV"], ["LOCK tier", "+5.0% EV"], ["Lookahead", "up to 4 h (pre_lock)"], ["Sanity cap", "edge above 10% is held"], ["Prices", "both sides posted"]], "about": ["Premier League, La Liga, Bundesliga and Champions League: time-decayed Dixon-Coles ratings with xG, from football-data.co.uk.", "Backtest (2,532 matches): closing market 0.973 vs model 0.995 log loss (1X2), so live numbers lean 90% on the market.", "1X2 and totals are graded on the 90-minute score; every 1X2 side is logged, plus the better over/under 2.5 side.", "1.17: news and referee adjustments go into the model number before the market blend; only +EV lines with a real sportsbook price are picks; the learner is frozen."], "matchup": "vs", "sched": {"t": ["05:34", "08:34", "11:04", "21:37"]}, "no_weights": true}</script>
+<script>window.WR_ART='../../';window.WR_URLS=Object.fromEntries('nfl nba cfb cbb nhl mlb wnba soccer ufc tennis'.split(' ').map(s=>[s,new URL('../../'+s+'.html',document.baseURI).href]))</script>
+<script src="../../ui/suite-motion.js"></script>
+<script src="../../ui/ticker.js"></script>
+<script src="../../ui/search.js"></script>
+<script src="../../ui/picks.js"></script>
+<script src="../../ui/record.js" defer></script>
+</body>
+</html>

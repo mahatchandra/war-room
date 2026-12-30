@@ -1,0 +1,3 @@
+/* WNBA · suite UI 1.17 dark theme: league accent only. Every surface, card and type rule lives in suite.css. */
+:root{--acc:#FF7A1A;--acc-ink:#1A0A00;--tint:rgba(255,106,19,.13)}
+.mh-wnba{--mh-lines:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 26px)}

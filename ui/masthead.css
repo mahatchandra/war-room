@@ -1,0 +1,48 @@
+/* masthead.css: compact broadcast header (identical copy in every sport artifact, suite UI 1.17).
+   Logo (the artifact's own art/logo.png; a typographic monogram if it fails to load), title, optional heritage strip and the
+   slate summary bar. Colours come from each theme's --mh-* variables; the faint court / yard / rink hairlines are drawn in CSS
+   at 5-8% opacity through the theme's --mh-lines. Plus Jakarta Sans, tabular figures. Nothing here may widen a 360px screen. */
+.mh{position:relative;isolation:isolate;overflow:hidden;background:var(--mh-bg,radial-gradient(120% 160% at 0% 0%,var(--tint,transparent),transparent 62%),var(--bg2,var(--bg)));color:var(--mh-ink,var(--ink));
+  font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;line-height:1.45;
+  font-variant-numeric:tabular-nums;border-bottom:1px solid var(--mh-rule,var(--line))}
+.mh::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--mh-lines,none);pointer-events:none}
+.mh-in,.mh-bar-in{width:100%;max-width:1320px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+.mh-in{padding-top:16px;padding-bottom:12px;display:grid;gap:10px}
+.mh-row{display:flex;align-items:center;gap:14px}
+.mh-logo{flex:none;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:var(--mh-logo-bg,transparent);padding:var(--mh-logo-pad,0)}
+.mh-img{display:block;width:100%;height:100%;object-fit:contain}
+.mh-mono{display:none;width:100%;height:100%;place-items:center;border-radius:12px;border:1.5px solid var(--mh-acc,var(--acc));
+  color:var(--mh-acc,var(--acc));font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.05;text-align:center;font-variant-numeric:lining-nums}
+.mh-mono.sm{font-size:10.5px;letter-spacing:0}
+.mh-logo.fb,.mh-logo.mono{background:transparent;padding:0}
+.mh-logo.fb .mh-img{display:none}.mh-logo.fb .mh-mono,.mh-logo.mono .mh-mono{display:grid}
+.mh-t{display:grid;gap:3px}
+.mh-kick{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mh-mut,var(--mut));overflow-wrap:anywhere}
+.mh h1{font-family:inherit;font-size:clamp(28px,7.4vw,42px);font-weight:800;font-style:normal;letter-spacing:-.02em;line-height:1.08;margin:0;color:inherit;text-transform:none}
+.mh h1 b{font-weight:800;color:var(--mh-acc,var(--acc))}
+.mh-her{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;padding:0;list-style:none}
+.mh-her li{display:inline-flex;align-items:center;white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  line-height:1;padding:6px 9px;border-radius:999px;border:1px solid var(--mh-her-line,var(--mh-rule,var(--line)));color:var(--mh-ink,var(--ink));
+  background:var(--mh-her-bg,transparent);font-variant-numeric:tabular-nums lining-nums}
+.mh-her li.k{background:var(--mh-acc,var(--acc));border-color:var(--mh-acc,var(--acc));color:var(--mh-acc-ink,#fff)}
+.mh-bar{background:var(--mh-bar-bg,transparent);color:var(--mh-bar-ink,inherit);border-top:1px solid var(--mh-rule,var(--line))}
+.mh-bar-in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 14px;padding-top:9px;padding-bottom:10px}
+.mh #tp-sum{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;font-weight:600}
+.mh #tp-sum span{white-space:nowrap}
+.mh #tp-sum b{font-size:16px;font-weight:800;color:var(--mh-num,inherit)}
+.mh #tp-upd{font-size:12px;font-weight:600;color:var(--mh-bar-mut,var(--mh-mut,var(--mut)));overflow-wrap:anywhere}
+@media (min-width:720px){
+  .mh-in{padding-top:22px;padding-bottom:14px;gap:12px}
+  .mh-logo{width:64px;height:64px;border-radius:16px}
+  .mh-row{gap:16px}
+}
+/* suite UI 1.17 dark pass: league accents (theme.css sets --acc / --tint / --mh-lines) */
+.mh{--mh-acc:var(--acc);--mh-acc-ink:var(--acc-ink,#fff);--mh-rule:var(--line);--mh-mut:var(--mut);--mh-bar-bg:rgba(255,255,255,.025);--mh-num:var(--ink)}
+.mh-logo{background:transparent}
+.mh-mono{border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.mh-mono svg{width:62%;height:62%;display:block}
+.mh-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.mh-bar{border-top:1px solid var(--line)}
+.mh #tp-sum b{color:var(--ink)}
+/* phones: the kicker keeps one line (the date); the league name is already in the title, so every header lines up */
+@media (max-width:560px){.mh-lg,.mh-sep{display:none}.mh-kick{white-space:nowrap}}

@@ -1,0 +1,3 @@
+/* MLB · suite UI 1.17 dark theme: league accent only. Every surface, card and type rule lives in suite.css. */
+:root{--acc:#F0284A;--acc-ink:#FFFFFF;--tint:rgba(14,40,86,.45)}
+.mh-mlb{--mh-lines:repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 30px),repeating-linear-gradient(-45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 30px)}

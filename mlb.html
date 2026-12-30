@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" class="sp-mlb">
+<head>
+<meta charset="utf-8">
+<base href="s/mlb/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MLB Model Files</title>
+<meta name="claude:search" content="MLB war room: a score ticker, the best bets of the day ranked by edge, every game with the model's own line next to the book's, player props and parlays.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../ui/base.css">
+<link rel="stylesheet" href="../../ui/record.css">
+<link rel="stylesheet" href="../../ui/suite.css">
+<link rel="stylesheet" href="../../ui/theme-mlb.css">
+<link rel="stylesheet" href="../../ui/masthead.css">
+<link rel="stylesheet" href="../../ui/suite-motion.css">
+<link rel="stylesheet" href="../../ui/ticker.css">
+<link rel="stylesheet" href="../../ui/warroom.css">
+</head>
+<body data-sport="mlb">
+<nav class="tk" id="tk" aria-label="Scores"></nav>
+<div class="cd" id="cd" role="status" aria-live="off"></div>
+<header class="hero mh mh-mlb">
+<div class="mh-in"><div class="mh-row"><span class="mh-logo"><img class="mh-img" src="art/logo.png" width="192" height="192" alt="MLB logo" decoding="async"><span class="mh-mono" aria-hidden="true">MLB</span></span><div class="mh-t"><div class="mh-kick"><span class="mh-lg">Major League Baseball</span><span class="mh-sep"> · </span><span id="tp-date"></span></div><h1>MLB <b>Picks</b></h1><div class="mh-mode" id="mh-mode" hidden></div></div><a class="hub-l" href="../../hub.html">Hub</a></div></div>
+<div class="mh-bar"><div class="mh-bar-in"><div id="tp-sum"></div><div class="meta" id="tp-upd"></div></div></div>
+</header>
+<main class="app wrap">
+<section id="sec-top" aria-label="Top Board"><div class="sh"><h2>Top Board</h2><span class="cnt" id="top-n"></span></div><div class="pls" id="top-f" role="group" aria-label="Start time" hidden></div><div id="top"><div class="empty slim"><b>Loading today's board…</b></div></div><div id="top-more"></div></section>
+<section id="sec-slate" aria-label="Every Game"><div class="sh"><h2>Every Game</h2><span class="cnt" id="slate-n"></span></div><div id="slate"></div></section>
+<section id="sec-parlays" aria-label="Parlays"><div class="sh"><h2>Parlays</h2></div><div id="parlays"></div></section>
+<details class="engine" id="engine"><summary><span>Engine Details<small>Model record · nightly post-mortem · self-learning weights · ledger</small></span><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<div class="eg-body"><section id="record-sec" aria-label="Model record"><div class="rc-host"></div></section><div id="eng-ledger"></div><div id="eng-cfg"></div></div></details>
+</main>
+<footer class="foot wrap">Projections only. Not betting or financial advice. Times in your own time zone.</footer>
+<script id="conf" type="application/json">{"dash": "dash.json", "sport": "mlb", "label": "MLB", "text": {"top": "Top Board", "props": "Player Props", "parlays": "Parlays", "slate": "Every Game", "spread": "Run line"}, "logo_override": false, "cfg": [["MKT_W ML / RL / tot", "0.90/0.95/0.70"], ["PLAY gate", "+2.0% EV"], ["LOCK tier", "+5.0% EV"], ["Lookahead", "3 h (pre_lock)"], ["Sanity cap", "edge above 10% is held"], ["Prices", "both sides posted"]], "about": ["Half-inning simulation from regressed starters, lineups with platoon splits, bullpens, defence, park and weather.", "2026 walk-forward (2,470 games): the blend ties the closing moneyline and run line and slightly beats the closing total.", "Late starter changes and lineup scratches go into the model number before the market blend.", "1.17: news and referee adjustments go into the model number before the market blend; only +EV lines with a real sportsbook price are picks; the learner is frozen."], "sched": {"t": ["09:16", "12:46", "16:16"], "m": [3, 4, 5, 6, 7, 8, 9, 10, 11]}, "no_weights": true}</script>
+<script>window.WR_ART='../../';window.WR_URLS=Object.fromEntries('nfl nba cfb cbb nhl mlb wnba soccer ufc tennis'.split(' ').map(s=>[s,new URL('../../'+s+'.html',document.baseURI).href]))</script>
+<script src="../../ui/suite-motion.js"></script>
+<script src="../../ui/ticker.js"></script>
+<script src="../../ui/search.js"></script>
+<script src="../../ui/picks.js"></script>
+<script src="../../ui/record.js" defer></script>
+</body>
+</html>

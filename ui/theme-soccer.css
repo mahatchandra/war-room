@@ -1,0 +1,3 @@
+/* SOCCER · suite UI 1.17 dark theme: league accent only. Every surface, card and type rule lives in suite.css. */
+:root{--acc:#2FD27A;--acc-ink:#04140A;--tint:rgba(47,210,122,.10)}
+.mh-soccer{--mh-lines:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 72px,transparent 72px 144px)}

@@ -1,0 +1,71 @@
+/* record.css: Model Record card + Nightly Post-Mortem + Self-Learning readout (identical copy in every sport artifact). Colours come from the page's own
+   variables, so CFB and CBB keep the IU theme. Plus Jakarta Sans, tabular figures, no horizontal scroll at 390px. */
+#record-sec{padding:22px 0 6px}
+.rc-card,.rc-pm{background:var(--card,#151518);border:1px solid var(--line,#2A2A30);border-radius:var(--r,14px);padding:14px;color:var(--ink,#F4F6FA);
+font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;font-variant-numeric:tabular-nums;line-height:1.45;max-width:100%;overflow:hidden}
+.rc-pm{margin-top:10px;padding:0}
+.rc-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-hd h2{font-size:clamp(24px,7vw,32px);font-weight:800;letter-spacing:-0.02em;line-height:1.1;margin:0}
+.rc-pill{display:inline-flex;border:1px solid var(--line,#2A2A30);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--ink,#F4F6FA)}
+.rc-sub,.rc-note{color:var(--mut,#9A978F);font-size:14px;margin:6px 0 10px;overflow-wrap:anywhere}
+.rc-note{font-size:12px;margin:10px 0 0}
+.rc-h3{font-size:16px;font-weight:800;letter-spacing:-0.02em;margin:14px 0 6px}
+.rc-tw{max-width:100%;overflow:hidden}
+.rc-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.rc-t th,.rc-t td{padding:6px 4px;border-bottom:1px solid var(--line,#2A2A30);text-align:right;font-weight:600;overflow-wrap:anywhere}
+.rc-t th[scope=row],.rc-t thead th:first-child{text-align:left;font-weight:700;width:42%}
+.rc-t thead th{color:var(--mut,#9A978F);font-size:12px;font-weight:700}
+.rc-t tr.rc-all th,.rc-t tr.rc-all td{font-weight:800}
+.rc-cal th[scope=row],.rc-cal thead th:first-child{width:40%}
+.rc-t tr.sm{opacity:.55}
+.rc-t .pos{color:var(--win,#34D399)}.rc-t .neg{color:var(--loss,#F87171)}
+.rc-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rc-list li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;border-bottom:1px solid var(--line,#2A2A30);padding-bottom:6px}
+.rc-loss li{display:block}
+.rc-lab{font-weight:700;overflow-wrap:anywhere;flex:1 1 60%}
+.rc-act{color:var(--mut,#9A978F);font-size:13px;font-weight:600}
+.rc-res{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font-size:12px;font-weight:800;flex:none;color:#0B0B0D;background:var(--push,#A3A3A3)}
+.rc-res.WIN{background:var(--win,#34D399)}.rc-res.LOSS{background:var(--loss,#F87171)}
+.rc-why{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.rc-chip{display:inline-block;border:1px solid var(--line,#2A2A30);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:600;color:var(--ink,#F4F6FA);overflow-wrap:anywhere;max-width:100%}
+.rc-chip b{font-weight:800;color:var(--hi,var(--acc,#C8102E))}
+.rc-bias{margin:0;padding-left:18px;font-size:14px}
+.rc-bias li{margin:2px 0;overflow-wrap:anywhere}.rc-bias li.flag b,.rc-bias li.flag{color:var(--ink,#F4F6FA)}
+.rc-bias li.flag::marker{color:var(--loss,#F87171)}
+.rc-pm summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:14px;font-size:18px;font-weight:800;letter-spacing:-0.02em}
+.rc-pm summary::-webkit-details-marker{display:none}
+.rc-pm summary>span:first-child::before{content:"▸ ";color:var(--hi,var(--acc,#C8102E))}
+.rc-pm[open] summary>span:first-child::before{content:"▾ "}
+.rc-pmb{padding:0 14px 14px}
+/* 1.6 Self-Learning & Model Evolution (inside the Post-Mortem) */
+.rc-ln{margin-top:16px;padding-top:4px;border-top:1px solid var(--line,#2A2A30)}
+.rc-lh{font-size:17px}
+.rc-h4{font-size:14px;font-weight:800;letter-spacing:-0.02em;margin:12px 0 6px}
+.rc-h4.rc-bad{color:var(--loss,#F87171)}
+.rc-mut{color:var(--mut,#9A978F);font-weight:600;font-size:12px;overflow-wrap:anywhere}
+.rc-al{padding-left:18px}.rc-al li{margin:4px 0;font-size:13px;overflow-wrap:anywhere}.rc-al li::marker{color:var(--loss,#F87171)}
+.rc-w th[scope=row],.rc-w thead th:first-child{width:38%}
+.rc-w td,.rc-w th{font-size:13px}
+.rc-t tr.mv th,.rc-t tr.mv td:nth-child(2){color:var(--hi,var(--acc,#C8102E));font-weight:800}
+.rc-dx th[scope=row]{width:52%;font-weight:600}
+.rc-dx td,.rc-dx th{font-size:13px}
+.rc-lk{margin-top:8px}
+.rc-st{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap;flex:none;
+border:1px solid var(--line,#2A2A30);color:var(--ink,#F4F6FA)}
+.rc-st.w{color:var(--mut,#9A978F)}.rc-st.r,.rc-st.t{border-color:var(--hi,var(--acc,#C8102E));color:var(--hi,var(--acc,#C8102E))}
+.rc-st.x{border-color:var(--loss,#F87171);color:var(--loss,#F87171)}.rc-st.s{color:var(--win,#34D399)}
+.rc-bk li,.rc-lg li{display:block;font-size:13px}
+.rc-bk .rc-lab{font-size:13px}.rc-bt{margin-top:2px}
+.rc-lg li>div:first-child{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;overflow-wrap:anywhere}
+/* ---- suite UI 1.17: W-L-P, ROI and CLV never split across lines ---- */
+.rc-t.rc-rec{table-layout:auto}
+.rc-t.rc-rec th[scope=row],.rc-t.rc-rec thead th:first-child{width:auto}
+.rc-t.rc-rec td,.rc-t.rc-rec thead th:not(:first-child){white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums lining-nums;width:1%}
+.rc-t.rc-cal td{white-space:nowrap;overflow-wrap:normal}
+.rc-pill{max-width:100%}
+@media (max-width:440px){
+  .rc-card{padding:12px 10px}
+  .rc-t{font-size:13px}
+  .rc-t th,.rc-t td{padding:6px 3px}
+  .rc-w td,.rc-w th,.rc-dx td,.rc-dx th{font-size:12px}
+}

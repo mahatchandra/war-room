@@ -1,0 +1,3 @@
+/* UFC · suite UI 1.17 dark theme: league accent only. Every surface, card and type rule lives in suite.css. */
+:root{--acc:#F0251E;--acc-ink:#FFFFFF;--tint:rgba(210,10,10,.14)}
+.mh-ufc{--mh-lines:repeating-linear-gradient(60deg,rgba(255,255,255,.045) 0 1px,transparent 1px 34px),repeating-linear-gradient(-60deg,rgba(255,255,255,.045) 0 1px,transparent 1px 34px)}
