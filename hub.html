@@ -2,8 +2,15 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23121826'/%3E%3Cpath d='M7 22l6-7 5 4 7-10' fill='none' stroke='%2334D399' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>Sports Models Hub</title>
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0B0F17">
+<meta name="apple-mobile-web-app-title" content="War Room">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>War Room</title>
 <meta name="claude:search" content="A dark command-center launcher for ten sports model dashboards. A rolling score bar runs across the top; each league card shows its logo, today's games, plays and props, up to three matchups and the next model update in the viewer's own time zone, and opens that sport's page.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -15,11 +22,11 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.45 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;font-weight:500;
   font-variant-numeric:tabular-nums;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 main{max-width:1320px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-h1{margin:0;font-size:clamp(24px,6.4vw,34px);line-height:1.05;font-weight:800;letter-spacing:.01em;text-transform:uppercase}
+h1{display:flex;align-items:center;gap:11px;margin:0;font-size:clamp(26px,7vw,34px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
 h1 span{color:var(--mut);font-weight:700}
 .strip{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .chip{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:5px 11px;border-radius:999px;background:var(--card);border:1px solid var(--line);
-  font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);white-space:nowrap;max-width:100%}
+  font-size:12.5px;font-weight:700;letter-spacing:-.01em;color:var(--mut);white-space:nowrap;max-width:100%}
 .chip b{color:var(--ink);font-weight:800}
 .chip .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
 .chip.wrap{display:block;white-space:normal;line-height:1.6;padding:5px 12px}
@@ -62,6 +69,10 @@ h1 span{color:var(--mut);font-weight:700}
 .up{color:var(--ok)!important}.dn{color:#F87171!important}.px{color:#5CC8F5}.chip .dot.lv{background:#FF5A5F}
 .nm i{font-style:normal;font-size:11px;color:var(--mut);font-weight:700}.bt-d{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}.bt-d.LOCK{background:#D4AF37}
 .bw{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;font-size:10px;font-weight:800;color:#07120D;background:#8593A8;margin-right:4px}.bw.W{background:var(--ok)}.bw.L{background:#F87171}
+#rec{margin:0 0 14px}#rec table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px;font-variant-numeric:tabular-nums}#rec th,#rec td{padding:11px 10px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+#rec th:first-child{text-align:left;padding-left:14px}#rec thead th{border-top:0;font-size:12.5px;color:var(--mut);font-weight:700}#rec tbody th,#rec tfoot th{font-weight:700}#rec tfoot td,#rec tfoot th{background:var(--card2);font-weight:800}#rec a{color:var(--ink);text-decoration:none}#rec p{margin:10px 2px 0;font-size:13px;color:var(--mut);font-weight:600}
+@media (max-width:420px){#rec table{font-size:13.5px}#rec th,#rec td{padding:11px 7px}}
+.filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:3px 16px}.filters::-webkit-scrollbar{display:none}.f{flex:none}
 .fold{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 2px 0;font-size:13px;color:var(--mut);font-weight:600}.fold>span{flex:1 1 100%;color:var(--dim);font-size:12px;font-weight:700}
 .fold a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:10px;color:var(--mut);text-decoration:none;background:var(--card)}.fold a b{color:var(--ink)}.fold a:focus-visible{outline:2px solid #5CC8F5;outline-offset:2px}
 .empty{grid-column:1/-1;padding:18px;border:1px dashed var(--line2);border-radius:14px;color:var(--mut);font-weight:600}
@@ -69,29 +80,32 @@ footer{margin-top:18px;padding:12px 2px 0;border-top:1px solid var(--line);displ
   font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
 footer b{color:var(--mut)}
 </style>
-<link rel="stylesheet" href="ui/suite-motion.css?v=786a3c5f"><link rel="stylesheet" href="ui/ticker.css?v=786a3c5f"></head><body data-sport="hub">
+<link rel="stylesheet" href="ui/suite-motion.css?v=1b7077bb"><link rel="stylesheet" href="ui/ticker.css?v=1b7077bb"><link rel="stylesheet" href="ui/site.css?v=1b7077bb"></head><body data-sport="hub">
 <nav class="tk" id="tk" aria-label="Scores"></nav>
 <div class="cd" id="cd" role="status" aria-live="off"></div>
 <main>
 <header>
-<h1>Sports Models Hub</h1>
+<h1><svg class="wrm" viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><path d="M7 22l6-7 5 4 7-10" fill="none" stroke="#5CC8F5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>War Room</h1>
 <div class="strip" id="strip"></div>
 </header>
 <div class="filters" role="group" aria-label="Filter leagues">
-<button class="f" type="button" data-f="all" aria-pressed="true">All Leagues</button>
+<button class="f" type="button" data-f="all" aria-pressed="true">Today</button>
+<button class="f" type="button" data-f="live" aria-pressed="false">Live</button>
 <button class="f" type="button" data-f="plays" aria-pressed="false">Top Plays</button>
 <button class="f" type="button" data-f="props" aria-pressed="false">Player Props</button>
+<button class="f" type="button" data-f="record" aria-pressed="false">Record</button>
 </div>
-<nav class="grid" id="g" aria-label="Sports dashboards"></nav>
+<section id="rec" aria-label="Record" hidden></section>
+<nav class="grid" id="g" aria-label="Sports"></nav>
 <footer id="ft"></footer>
 </main>
 <script>window.WR_URLS=Object.fromEntries('nfl nba cfb cbb nhl mlb wnba soccer ufc tennis'.split(' ').map(s=>[s,s+'.html']))</script>
-<script src="ui/suite-motion.js?v=786a3c5f"></script>
-<script src="ui/site.js?v=786a3c5f"></script>
-<script src="ui/media.js?v=786a3c5f"></script>
-<script src="ui/feed.js?v=786a3c5f"></script>
-<script src="ui/live.js?v=786a3c5f"></script>
-<script src="ui/ticker.js?v=786a3c5f"></script>
+<script src="ui/suite-motion.js?v=1b7077bb"></script>
+<script src="ui/site.js?v=1b7077bb"></script>
+<script src="ui/media.js?v=1b7077bb"></script>
+<script src="ui/feed.js?v=1b7077bb"></script>
+<script src="ui/live.js?v=1b7077bb"></script>
+<script src="ui/ticker.js?v=1b7077bb"></script>
 <script>
 {
 /* fixed facts only: names and colours. Run times come from ui/site.js; counts, results and games from data/<sport>.json and the live scoreboards */
@@ -103,7 +117,7 @@ const dayPT=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/Los_A
 const DC=new Map(),dayOf=t=>{let d=DC.get(t);if(!d)DC.set(t,d=dayPT(WR.ms(t)));return d};
 const H=36e5,uS=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2)+'u',cl=x=>x>0?'up':x<0?'dn':'';
 const arrow='<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7"/></svg>';
-let F='all';
+let F={'#live':'live','#record':'record'}[location.hash]||'all';
 /* everything a card needs to know about its sport right now */
 function info(k,now){const s=S[k],z=WRS.state(k,now),day=todayPT(),on=WR.live.mode==='live',L=[];
   for(const o of WR.live.games.values()){if(o.s!==k||o.off)continue;if(o.st==='in'||dayOf(o.t)===day||(o.st==='pre'&&WR.ms(o.t)>now&&WR.ms(o.t)-now<24*H))L.push(o)}
@@ -111,7 +125,7 @@ function info(k,now){const s=S[k],z=WRS.state(k,now),day=todayPT(),on=WR.live.mo
   let b=live.some(o=>o.pk)?0:live.length?1:pre.some(o=>o.pk)?2:pre[0]&&T(pre[0])-now<=6*H?3:pre[0]?4:post.length?5:z.k==='on'?6:7;
   if(z.k!=='on')b=b===1?1.5:7;                                            // a paused or off-season sport has a card only while its games are on
   const r=o=>o.st==='in'?(o.pk?0:2):o.st==='pre'?(o.pk?1:3):(o.rs||[]).some(x=>x[1])?4:5;
-  const rows=L.slice().sort((a,b)=>r(a)-r(b)||(!!a.q-!!b.q)||(a.st==='post'?T(b)-T(a):T(a)-T(b))).slice(0,3),tn=L.filter(o=>dayOf(o.t)===day).length;
+  const rows=L.slice().sort((a,b)=>r(a)-r(b)||(!!a.q-!!b.q)||(a.st==='post'?T(b)-T(a):T(a)-T(b))).slice(0,F==='live'?40:3).filter((o,i)=>F!=='live'||o.st==='in'),tn=L.filter(o=>dayOf(o.t)===day).length;
   return {k,s,z,b,on,live,pre,post,open,rows,n:tn,at:live[0]?Math.min(...live.map(T)):pre[0]?T(pre[0]):1e15}}
 const ranked=now=>ORDER.map(k=>info(k,now)).sort((a,b)=>a.b-b.b||a.at-b.at||ORDER.indexOf(a.k)-ORDER.indexOf(b.k));
 /* one game of a card: teams, then its start time, or the score and a running clock */
@@ -128,19 +142,25 @@ function inner(x){const {k,s,z}=x,n=(v,l,c)=>v==null?`<div class="na"><b>–</b>
   <div class="st ${st[0]}"><span class="dot"></span><span class="k">${esc(st[1])}</span>${t?`<span class="td ${cl(t[3])}">Today ${uS(t[3])}</span>`:''}<span class="nx">${z.k==='on'&&z.next?'Next picks '+esc(SuiteTime.smart(z.next)):esc(z.k==='paused'?'Picks paused':'')}</span></div>`}
 /* cards are kept and moved, never drawn again: the order changes when the page opens, when you come back to it or when a game changes state */
 const G=document.getElementById('g'),NODE=new Map();let SIG='';
-function draw(){const now=Date.now(),R=ranked(now),ok=x=>F==='all'?x.b<7:F==='plays'?x.open>0||x.rows.some(o=>(o.rs||[]).some(r=>r[1])):x.s.props>0&&x.b<7,L=R.filter(ok),out=F==='all'?R.filter(x=>x.b>=7):[];
+function draw(){const now=Date.now(),R=ranked(now),ok=x=>F==='record'?false:F==='live'?x.live.length>0:F==='all'?x.b<7:F==='plays'?x.open>0||x.rows.some(o=>(o.rs||[]).some(r=>r[1])):x.s.props>0&&x.b<7,L=R.filter(ok),out=F==='all'?R.filter(x=>x.b>=7):[];
   for(const x of L){let e=NODE.get(x.k);if(!e){e=document.createElement('a');e.className='lc';e.dataset.k=x.k;e.style.setProperty('--a',x.s.acc);e.href=WR.url(x.k)||x.s.url;e.setAttribute('aria-label','Open the '+x.s.name+' page');NODE.set(x.k,e)}
     const h=inner(x);if(e._h!==h){e._h=h;WR.morph(e,h)}}
   const fold=out.length?out.map(x=>`<a href="${esc(WR.url(x.k)||x.s.url)}"><b>${esc(x.s.name)}</b> ${esc(WRS.word(x.z)||'No games')}</a>`).join(''):'',sig=F+L.map(x=>x.k).join()+'|'+fold;
   if(sig!==SIG){SIG=sig;const W=L.map(x=>NODE.get(x.k));if(fold){const d=document.createElement('div');d.className='fold';d.innerHTML=`<span>Paused or off-season</span>${fold}`;W.push(d)}
-    if(!W.length){const d=document.createElement('div');d.className='empty';d.textContent=F==='plays'?'No open or settled bets today.':'No leagues match.';W.push(d)}
+    if(!W.length&&F!=='record'){const d=document.createElement('div');d.className='empty';d.textContent=F==='live'?'No games are on right now.':F==='plays'?'No open or settled bets today.':'No leagues match.';W.push(d)}
     const same=[...G.children].length===W.length&&W.every((e,i)=>G.children[i]===e);if(!same)G.replaceChildren(...W)}
-  strip(R)}
+  recordView();strip(R)}
+/* every posted bet by sport, at the stake posted */
+function recordView(){const e=document.getElementById('rec');e.hidden=F!=='record';if(e.hidden)return;const K=ORDER.filter(k=>S[k].rec&&S[k].rec.s[4]).sort((a,b)=>S[b].rec.s[4]-S[a].rec.s[4]),T=sum(r=>r.s),r=(n,x,u)=>`<tr><th scope="row">${u?`<a href="${esc(u)}">${esc(n)}</a>`:esc(n)}</th><td>${x[0]}-${x[1]}${x[2]?'-'+x[2]:''}</td><td>${x[4].toFixed(2)}u</td><td class="${cl(x[3])}"><b>${uS(x[3])}</b></td><td class="${cl(x[3])}">${x[4]?(x[3]>0?'+':x[3]<0?'−':'')+Math.abs(x[3]/x[4]*100).toFixed(1)+'%':'–'}</td></tr>`;
+  const h=K.length?`<table><thead><tr><th scope="col">Sport</th><th scope="col">W-L</th><th scope="col">Staked</th><th scope="col">Result</th><th scope="col">ROI</th></tr></thead><tbody>${K.map(k=>r(S[k].name,S[k].rec.s,WR.url(k))).join('')}</tbody><tfoot>${r('All',T)}</tfoot></table><p>Every posted bet at the stake and price first posted. Parlays are kept apart. ${T[0]+T[1]+T[2]} bets are too few to judge a model.</p>`:'<p>No graded bets yet.</p>';
+  if(e._h!==h){e._h=h;e.innerHTML=h}}
 const sum=f=>ORDER.reduce((a,k)=>{const r=S[k].rec&&f(S[k].rec);return r?a.map((v,i)=>v+(r[i]||0)):a},[0,0,0,0,0]);
 function strip(R){const nl=WR.live.mode==='live'?R.reduce((a,x)=>a+x.live.length,0):0,op=R.reduce((a,x)=>a+x.open,0),day=todayPT(),s=sum(r=>r.s),t=sum(r=>r.d===day?r.t:null),up=ORDER.reduce((a,k)=>(S[k].synced_utc||'')>a?S[k].synced_utc:a,'');
   const h=(nl?`<span class="chip"><span class="dot lv"></span><b>${nl}</b> live</span>`:'')+`<span class="chip"><b>${op}</b> open ${op===1?'bet':'bets'}</span>`+(t[0]+t[1]+t[2]?`<span class="chip">Today <b class="${cl(t[3])}">${uS(t[3])}</b></span>`:'')+(s[4]?`<span class="chip">Season <b class="${cl(s[3])}">${uS(s[3])}</b> ${s[0]}-${s[1]}${s[2]?'-'+s[2]:''}</span>`:'')+(up?`<span class="chip up-t">Updated ${esc(SuiteTime.smart(up))}</span>`:'');
   const e=document.getElementById('strip');if(e._h!==h){e._h=h;e.innerHTML=h}}
-document.querySelectorAll('.f').forEach(b=>b.addEventListener('click',()=>{F=b.dataset.f;document.querySelectorAll('.f').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()}));
+const view=f=>{F=f;document.querySelectorAll('.f').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.f===f)));draw()};
+const byHash=()=>view({'#live':'live','#record':'record'}[location.hash]||'all');addEventListener('hashchange',()=>{byHash();scrollTo(0,0)});
+document.querySelectorAll('.f').forEach(b=>b.addEventListener('click',()=>{const h={live:'#live',record:'#record'}[b.dataset.f];if((location.hash||'')!==(h||''))history.replaceState(null,'',h||location.pathname);dispatchEvent(new Event('wr-view'));view(b.dataset.f)}));
 function foot(){const errs=ORDER.reduce((a,k)=>a+(S[k].errors||0),0),notes=ORDER.reduce((a,k)=>a+(S[k].notices||0),0);
   document.getElementById('ft').innerHTML=`<span><b>${esc(DATA.core)}</b> · ${errs} errors${notes?` · ${notes} data notices`:''}</span><span>Units at the stake posted · times in your time zone</span>`}
 SuiteCountdown.mount(document.getElementById('cd'),{sources:[{next:WRS.nextSite}],label:'Next site update',grace:5*6e4,nowText:'new picks on the way'});
@@ -149,9 +169,9 @@ const load=()=>Promise.all(ORDER.map(k=>fetch('data/'+k+'.json',{cache:'no-store
   if(!d||d.v!==1||d.sport!==k)return;const s=S[k];s.slate=str(d.slate);s.gen=str(d.gen);s.synced_utc=str(d.synced_utc);s.props=num(d.props);s.errors=num(d.errors)||0;s.notices=num(d.notices)||0;WRS.gen(k,d.gen);
   s.rec=d.rec&&Array.isArray(d.rec.s)?d.rec:null;
   {const V=x=>(String(x).match(/\d+/g)||[]).map(Number),a=V(d.core),b=V(DATA.core),i=[0,1,2].find(i=>(a[i]||0)!==(b[i]||0));if(d.core&&i!=null&&(a[i]||0)>(b[i]||0))DATA.core=String(d.core).slice(0,30)}
-  if(Array.isArray(d.tick)){WR.live.sync(d.tick);if(!WR.live.saved||d.synced_utc>WR.live.saved)WR.live.saved=d.synced_utc}}))).then(()=>{foot();draw();if(!TK){TK=WR.ticker(document.getElementById('tk'),{});WR.live.on(draw)}else TK.draw();WR.start()});
+  if(Array.isArray(d.tick)){WR.live.sync(d.tick);if(!WR.live.saved||d.synced_utc>WR.live.saved)WR.live.saved=d.synced_utc}}))).then(()=>{foot();view(F);if(!TK){TK=WR.ticker(document.getElementById('tk'),{});WR.live.on(draw)}else TK.draw();WR.start()});
 let TK=null,TI=setInterval(draw,15000);document.addEventListener('visibilitychange',()=>{clearInterval(TI);if(document.hidden)return;draw();TI=setInterval(draw,15000)});
-window.SuiteBoard={load};if(!window.WR_PREVIEW)load().then(()=>{const w=WRS.watch('data/parlays.json',load);SuiteBoard.refresh=w.now;w.start()});
+window.SuiteBoard={load};WRS.phoneBar();if(!window.WR_PREVIEW)load().then(()=>{const w=WRS.watch('data/parlays.json',load);SuiteBoard.refresh=w.now;w.start()});
 }
 </script>
 </body></html>

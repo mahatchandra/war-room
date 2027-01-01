@@ -56,5 +56,22 @@ function watch(url,f){let v=null,at=0,busy=0,T=0;
     try{const r=await fetch(url,{cache:'no-cache'});if(r.ok){const n=String((await r.json()).generated_utc||'');const was=v;if(was===null){v=n;if(force)await f()}else if(n!==was||force){await f();v=n}return true}}catch(e){}finally{busy=0}return false};
   const go=()=>{clearInterval(T);if(document.hidden)return;look();T=setInterval(look,12e4)};document.addEventListener('visibilitychange',go);addEventListener('pageshow',e=>{if(e.persisted)look()});
   return {start:go,now:()=>look(true)}}
-g.WRS={NAME:'War Room',SITE,RUNS,PAUSE,boards,gen,paused,state,word,bar,nextRun,nextSite,nextPicks,lastSite,watch};
+/* ---------------------------------------------------------------- the phone bar: Today, Live, Sports, Record, Refresh */
+const IC={today:'<path d="M3 11l9-7 9 7"/><path d="M5.5 9.500V20h13V9.500"/>',live:'<circle cx="12" cy="12" r="2.500"/><path d="M7.200 16.800a7 7 0 010-9.600M16.800 7.200a7 7 0 010 9.600M4 20a11.500 11.500 0 010-16M20 4a11.500 11.500 0 010 16"/>',
+  sports:'<rect x="3.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.800"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.800"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.800"/>',
+  record:'<path d="M4 20V4M4 20h16"/><path d="M8 15l4-4 3 2.500L20 8"/>',go:'<path d="M20 11a8 8 0 10-2.300 6.300"/><path d="M20 5v6h-6"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+function phoneBar(){const d=document,sport=(d.body.dataset.sport||'').toLowerCase(),hub=sport==='hub',home=hub?'':(g.WR_ART||'');if(d.querySelector('.nb'))return;
+  const b=d.createElement('nav');b.className='nb';b.setAttribute('aria-label','Main');
+  b.innerHTML=`<a href="${home}hub.html#today" data-n="today">${ico('today')}Today</a><a href="${home}hub.html#live" data-n="live">${ico('live')}Live<i class="n" style="font-style:normal"></i></a><button type="button" data-n="sports">${ico('sports')}Sports</button><a href="${home}hub.html#record" data-n="record">${ico('record')}Record</a><button type="button" class="go-r" data-n="go">${ico('go')}Refresh</button>`;
+  d.body.appendChild(b);const live=()=>[...g.WR.live.games.values()].filter(o=>o.st==='in'&&!o.off),on=()=>g.WR&&g.WR.live.mode==='live';
+  const cur=()=>{const n=hub?({'#live':'live','#record':'record'}[location.hash]||'today'):'sports';for(const e of b.children)e.dataset.n===n?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current')};cur();for(const v of['hashchange','wr-view'])addEventListener(v,()=>setTimeout(cur));
+  const num=b.querySelector('.n');if(g.WR)g.WR.live.on(()=>{const c=on()?String(live().length||''):'';if(num.textContent!==c)num.textContent=c});
+  let D=null;const sheet=()=>{if(!D){D=d.createElement('dialog');D.className='sps';D.setAttribute('aria-label','Sports');d.body.appendChild(D);D.addEventListener('click',e=>{if(e.target===D||e.target.closest('[data-x]'))D.close()})}
+    const n={};if(on())for(const o of live())n[o.s]=(n[o.s]||0)+1;const K=Object.keys(RUNS).sort((x,y)=>(n[y]||0)-(n[x]||0));
+    D.innerHTML=`<p class="sps-h">Sports<button type="button" data-x aria-label="Close">×</button></p><div class="sps-g">${K.map(k=>{const s=g.WR.SP[k],w=word(state(k));return `<a href="${g.WR.url(k)}" style="--a:${s[1]}">${{soccer:'Soccer',tennis:'Tennis'}[k]||s[0]}<span${n[k]?' class="lv"':''}>${n[k]?n[k]+' live':w}</span></a>`}).join('')}</div>`;D.showModal()};
+  b.addEventListener('click',async e=>{const t=e.target.closest('[data-n]');if(!t)return;if(t.dataset.n==='sports')sheet();
+    else if(t.dataset.n==='go'){t.classList.remove('on');void t.offsetWidth;t.classList.add('on');if(g.SuiteBoard&&SuiteBoard.refresh)await SuiteBoard.refresh();setTimeout(()=>t.classList.remove('on'),700)}
+    else if(hub&&t.getAttribute('aria-current'))scrollTo({top:0,behavior:'smooth'})})}
+g.WRS={NAME:'War Room',phoneBar,SITE,RUNS,PAUSE,boards,gen,paused,state,word,bar,nextRun,nextSite,nextPicks,lastSite,watch};
 })(window);

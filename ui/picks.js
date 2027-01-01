@@ -450,6 +450,7 @@ function load(o){o=o||{};const soft=!!o.soft&&!!DASH;return Promise.all([(o.dash
 /* the other sports' newest marks (open bets, results, ranks, logos) for the score bar: a page whose own model is paused carries an old list */
 function marks(){if(CONF.preview||!window.WRS)return;Promise.all(Object.keys(WRS.RUNS).filter(s=>s!==SPORT).map(s=>J((window.WR_ART||'')+'data/'+s+'.json').then(d=>{if(d&&d.sport===s&&Array.isArray(d.tick))WR.live.sync(d.tick)}))).then(()=>{TK&&TK.draw();WR.live.emit()})}
 window.SuiteBoard={load,jump};
+if(window.WRS&&!CONF.preview)WRS.phoneBar();
 if(!CONF.preview)load().then(()=>{if(window.WRS){const w=WRS.watch((window.WR_ART||'')+'data/parlays.json',()=>load({soft:1}));SuiteBoard.refresh=w.now;w.start()}});
 /* Recent results (record.js): a 24px headshot for props, the team logo(s) for game picks */
 function leadFor(lab,act){const P=[...Object.keys(AS.players||{}),...Object.keys(AS.flags||{})].find(n=>lab===n||lab.startsWith(n+' '));if(P)return HS(P,'',24);
