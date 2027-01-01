@@ -25,7 +25,7 @@ const {key,parseBox}=g.WRF,SRC=(document.currentScript||{}).src||'';
 const live={mode:'saved',at:null,t0:0,want:[],box:new Map(),games:new Map(),subs:[],
   add(gs){for(const x of gs)if(!this.games.has(x.i))this.games.set(x.i,x);else{const o=this.games.get(x.i);for(const k in x)if(o[k]==null)o[k]=x[k]}},
   /* the newest saved list over what is on screen: marks, ranks, seeds and logos are taken over; a score the page has read itself stays */
-  sync(gs){for(const x of gs){const o=this.games.get(x.i);if(!o){this.games.set(x.i,x);continue}if(o===x)continue;if(!x.q)delete o.q;
+  sync(gs){for(const x of gs){const o=this.games.get(x.i);if(!o){if(x.st==='in'&&Date.now()-ms(x.t)>216e5)continue;this.games.set(x.i,x);continue}if(o===x)continue;if(!x.q)delete o.q;
       for(const k of['pk','rs'])if(x[k])o[k]=x[k];else delete o[k];for(const k of['rd','k','nt','ln','ou','tv'])if(x[k]!=null)o[k]=x[k];for(const k in x)if(o[k]==null&&k!=='q'&&k!=='off')o[k]=x[k];
       for(const s of['a','h'])for(const k in x[s]||{})if(o[s]&&(o[s][k]==null||['ap','cp','sd','cf','lg'].includes(k)))o[s][k]=x[s][k];if(!o.seen){o.st=x.st;o.d=x.d}}},
   on(f){this.subs.push(f)},/* the screen is brought up to date at most every 0.7 seconds, however many files arrive */
