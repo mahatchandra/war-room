@@ -46,7 +46,7 @@ function ticker(el,opt){opt=opt||{};const home=opt.sport||'';let F='all',L=[],Q=
     .sort((a,b)=>'in pre post'.indexOf(a.st)-'in pre post'.indexOf(b.st)||(b.s===home)-(a.s===home)||(!!b.pk-!!a.pk)||(!!(b.rs||[]).length-!!(a.rs||[]).length)||(!!(b.a.ap||b.h.ap||b.rd)-!!(a.a.ap||a.h.ap||a.rd))||(a.st==='post'?ms(b.t)-ms(a.t):ms(a.t)-ms(b.t)))
     .filter(o=>n[o.st]++<CAP[o.st]*(F==='own'?2:1))}
   const txt=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-  function head(){const on=live.mode==='live',n=L.filter(o=>o.st==='in').length;el.classList.toggle('on',on&&n>0);txt(gl,on&&n?n+' live':'Scores');
+  function head(){const on=live.mode==='live',n=(home||F!=='all'?L:[...live.games.values()].filter(o=>!o.off)).filter(o=>o.st==='in').length;el.classList.toggle('on',on&&n>0);txt(gl,on&&n?n+' live':'Scores');
     txt(as,on?'Updated '+SuiteTime.time(live.at):live.saved?'As of '+SuiteTime.smart(ms(live.saved),Date.now()):'')}
   /* the list as a ring of tiles: each group starts with its marker */
   function ring(){Q=[];let g='';for(const o of L){if(o.st!==g){g=o.st;Q.push({m:g})}Q.push({o})}}
