@@ -4,6 +4,8 @@
      times the size of the others: every 20 on its own page, 30 on other sports' pages), one with a game starting within half an hour every 45,
      within two hours every 60, any other every 10 minutes.
    - A live game that is on screen, in a card or in the ticker: its own small scoreboard file about every 12 seconds. It is ESPN's freshest.
+   - Games nobody saved: each league in season is read when the page opens and every 10 minutes, and a game the saved files do not hold is added. A
+     paused or off-season page therefore shows the same live games as every other. Minor ones are marked quiet (q) and stay off other pages' score bar.
    - Box scores, for player stats: a live game with a logged prop, touchdown pick or parlay leg, about every 14 seconds while on screen,
      every minute while not or while the game stands still. Three files at once at most. An error doubles the wait for that file; a "too many requests" answer stops everything
      for half a minute, then longer. Waits vary by a tenth so that they do not bunch up.
@@ -22,6 +24,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const {key,parseBox}=g.WRF,SRC=(document.currentScript||{}).src||'';
 const live={mode:'saved',at:null,t0:0,want:[],box:new Map(),games:new Map(),subs:[],
   add(gs){for(const x of gs)if(!this.games.has(x.i))this.games.set(x.i,x);else{const o=this.games.get(x.i);for(const k in x)if(o[k]==null)o[k]=x[k]}},
+  /* the newest saved list over what is on screen: marks, ranks, seeds and logos are taken over; a score the page has read itself stays */
+  sync(gs){for(const x of gs){const o=this.games.get(x.i);if(!o){this.games.set(x.i,x);continue}if(o===x)continue;if(!x.q)delete o.q;
+      for(const k of['pk','rs'])if(x[k])o[k]=x[k];else delete o[k];for(const k of['rd','k','nt','ln','ou','tv'])if(x[k]!=null)o[k]=x[k];for(const k in x)if(o[k]==null&&k!=='q'&&k!=='off')o[k]=x[k];
+      for(const s of['a','h'])for(const k in x[s]||{})if(o[s]&&(o[s][k]==null||['ap','cp','sd','cf','lg'].includes(k)))o[s][k]=x[s][k];if(!o.seen){o.st=x.st;o.d=x.d}}},
   on(f){this.subs.push(f)},/* the screen is brought up to date at most every 0.7 seconds, however many files arrive */
   emit(){if(this._t)return;this._t=setTimeout(()=>{this._t=0;this._e=Date.now();for(const f of this.subs)try{f()}catch(e){console.warn(e)}},Math.max(60,700-(Date.now()-(this._e||0))))}};
 const Q={'football/college-football':'groups=80&limit=200&','basketball/mens-college-basketball':'groups=50&limit=400&'};
@@ -38,7 +44,7 @@ async function allowed(){
 let WK=null,RN=0,GEN=0,RUNS=0,COOL=0,HOT=0;const WAIT=new Map(),HERE=new Set();
 function worker(){if(WK!==null)return WK;WK=0;try{WK=new Worker(SRC.replace(/live\.js/,'feed.js'));WK.onmessage=e=>{const f=WAIT.get(e.data.n);WAIT.delete(e.data.n);f&&f(e.data)};
     WK.onerror=()=>{WK=0;for(const f of WAIT.values())f({ok:0,code:0});WAIT.clear()}}catch(e){WK=0}return WK}
-function get(u,k,ids,fin){const n=++RN,q={n,u:HOST+u,k,ids,fin},w=worker();if(w)return new Promise(r=>{WAIT.set(n,r);w.postMessage(q);setTimeout(()=>{if(WAIT.delete(n))r({ok:0,code:0})},15e3)});
+function get(u,k,ids,fin,s,p){const n=++RN,q={n,u:HOST+u,k,ids,fin,s,p},w=worker();if(w)return new Promise(r=>{WAIT.set(n,r);w.postMessage(q);setTimeout(()=>{if(WAIT.delete(n))r({ok:0,code:0})},15e3)});
   const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3);HERE.add(c);return g.WRF.read(q,c.signal).catch(()=>({ok:0,code:0})).finally(()=>{clearTimeout(t);HERE.delete(c)})}
 function drop(){GEN++;RUNS=0;if(WK)WK.postMessage({stop:1});for(const c of HERE)c.abort();HERE.clear();for(const f of WAIT.values())f({ok:0,code:-1});WAIT.clear()}
 const jit=x=>x*(.9+Math.random()*.2);
@@ -96,14 +102,17 @@ function patch(L,src,now){now=now||Date.now();let any=0;for(const c of L){const 
     setClock(o,st,src==='sum'?c.last:(sit||{}).last,now)}
   if(any){live.mode='live';live.at=now}return any}
 const PT=new Map();                                                     // league path -> when it was read, and how it went
-function due(p,now){let d=IDLE;const S=PT.get(p);for(const o of live.games.values()){if(o.p!==p||o.off)continue;const t=ms(o.t);if(o.st==='in')return S&&S.kb>HEAVY&&live.home?(o.s===live.home?2e4:3e4):LIVE;
+function due(p,now){let d=IDLE;const S=PT.get(p);for(const o of live.games.values()){if(o.p!==p||o.off)continue;const t=ms(o.t);if(o.q&&o.s!==live.home){if(o.st==='in')d=Math.min(d,NEAR);continue}if(o.st==='in')return S&&S.kb>HEAVY&&live.home?(o.s===live.home?2e4:3e4):LIVE;
     if(o.st==='pre'&&now-t<216e5){if(t-now<18e5)d=Math.min(d,SOON);else if(t-now<72e5)d=Math.min(d,NEAR)}}return d}
 /* the game days still open for a league, one request each (ESPN takes one day at a time) */
-function days(p,now,wide){if(/^(mma|tennis)\//.test(p))return[''];const D=[...new Set([...live.games.values()].filter(o=>o.p===p&&!o.off&&(o.st==='in'||(o.st==='pre'&&(wide?Math.abs(ms(o.t)-now)<216e5:ms(o.t)-now<18e5&&now-ms(o.t)<216e5)))).map(o=>etDay(ms(o.t))))].sort();return D.slice(0,3).map(d=>'dates='+d)}
-async function readBoard(p,S,now){S.busy=1;const wide=!S.ok||now-(S.wide||0)>IDLE,G=GEN,ids=[...live.games.values()].filter(o=>o.p===p).map(o=>String(o.i));
-  const R=await Promise.all(days(p,now,wide).map(d=>get(p+'/scoreboard?'+(Q[p]||'')+d,'all',ids).then(said)));if(G!==GEN)return;
-  if(R.every(r=>r.ok)){S.ok=1;S.bad=0;if(wide)S.wide=now;if(R.length)S.kb=Math.max(...R.map(r=>r.kb||0));else if(live.mode!=='live'&&[...PT.values()].every(x=>x===S||x.ok)){live.mode='live';live.at=Date.now()}}else S.bad=Math.min(4,(S.bad||0)+1);
-  for(const r of R)if(r.ok)patch(r.c,'all');
+function days(p,now,wide,base){if(/^(mma|tennis)\//.test(p))return[''];const D=[...new Set([...live.games.values()].filter(o=>o.p===p&&!o.off&&(o.st==='in'||(o.st==='pre'&&(wide?Math.abs(ms(o.t)-now)<216e5:ms(o.t)-now<18e5&&now-ms(o.t)<216e5)))).map(o=>etDay(ms(o.t))))];
+  if(wide&&base){const h=+new Date(now).toLocaleString('en-US',{timeZone:'America/New_York',hour:'2-digit',hourCycle:'h23'});for(const t of[now,h<4?now-864e5:0,h>=18?now+864e5:0])if(t&&!D.includes(etDay(t)))D.push(etDay(t))}
+  D.sort();return D.slice(0,3).map(d=>'dates='+d)}
+async function readBoard(p,S,now){S.busy=1;const wide=!S.ok||now-(S.wide||0)>IDLE*.85,G=GEN,ids=[...live.games.values()].filter(o=>o.p===p).map(o=>String(o.i));
+  const R=await Promise.all(days(p,now,wide,S.s).map(d=>get(p+'/scoreboard?'+(Q[p]||'')+d,'all',ids,0,S.s,p).then(said)));if(G!==GEN)return;
+  if(R.every(r=>r.ok)){S.ok=1;S.bad=0;if(wide)S.wide=now;if(R.length)S.kb=Math.max(...R.map(r=>r.kb||0))}else S.bad=Math.min(4,(S.bad||0)+1);
+  for(const r of R)if(r.ok){for(const x of r.nw||[])if(!live.games.has(x.i))live.games.set(x.i,x);patch(r.c,'all')}
+  if(live.mode!=='live'&&S.ok&&[...PT.values()].every(x=>x.ok)){live.mode='live';live.at=Date.now()}      // nothing on anywhere is an answer too
   S.busy=0;S.next=Date.now()+jit(due(p,Date.now())*(S.bad?2**S.bad:1));live.emit()}
 
 /* ---------------------------------------------------------------- box scores */
@@ -148,7 +157,7 @@ function wake(){clearInterval(BT);if(document.hidden){drop();for(const S of PT.v
   const now=Date.now();for(const [p,S] of PT)if(due(p,now)<=NEAR)S.next=0;for(const o of live.games.values())if(o.st==='in')o.ox=o.bx=0;        // back again: what is live is read now
   beat();BT=setInterval(beat,1e3)}
 const idle=f=>g.requestIdleCallback?g.requestIdleCallback(f,{timeout:1500}):setTimeout(f,350);
-async function start(sport){if(live.started)return;live.started=1;if(!await allowed())return;live.home=sport||'';await new Promise(r=>requestAnimationFrame(()=>idle(r)));live.t0=Date.now();document.addEventListener('visibilitychange',wake);wake()}
+async function start(sport){if(live.started)return;live.started=1;if(!await allowed())return;live.home=sport||'';if(g.WRS)for(const b of WRS.boards(live.home))if(!PT.has(b.p))PT.set(b.p,{next:0,s:b.s});await new Promise(r=>requestAnimationFrame(()=>idle(r)));live.t0=Date.now();document.addEventListener('visibilitychange',wake);wake()}
 
 /* ---------------------------------------------------------------- a logged pick against the running game: display only, never a grade */
 const REG={nba:[4,720],wnba:[4,600],cbb:[2,1200],nfl:[4,900],cfb:[4,900],nhl:[3,1200]};

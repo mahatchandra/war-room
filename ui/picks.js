@@ -158,18 +158,23 @@ function tdPicks(D){  // touchdown cards: the priced ones in war.json first, the
       else if(num(q[p]))out.push(mk(b,kind,{price:null,p:num(q[p]),ev:null,tier:'TARGET',live:false,stake:null,fair:q[f]}))}}
   return out}
 
+/* today's games of this sport that carry no logged line: the saved list and whatever the live scoreboard added. Also while the model is paused, off season
+   or has not run yet today */
+const DC=new Map(),dayOf=t=>{let d=DC.get(t);if(!d)DC.set(t,d=dayPT(t));return d};
+const others=D=>{const day=TODAY?D.slate_date:todayPT();return [...WR.live.games.values()].filter(o=>o.s===SPORT&&!o.off&&(dayOf(o.t)===day||(!TODAY&&o.st==='in')))};
+const MST=()=>window.WRS?WRS.state(SPORT):{k:'on'};
 function build(D){
   const S=TODAY?(D.slate||[]).filter(r=>r.kind!=='prop'):[],P=TODAY&&PROP_SPORTS.includes(SPORT)?propBoard(D):[],TD=TODAY?tdPicks(D):[],by=new Map();
   for(const r of S){const k=gkey(r);if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
   GM=[];const used=new Set();
   for(const [k,rs] of by){const r=rs[0],[a,h]=teams(r),id=((W&&W.map)||{})[k]||String(k),o=liveG(id);used.add(id);GM.push({id,key:r.game,a,h,t:r.start_utc,o,rs,props:[],r0:r})}
-  if(TODAY&&W)for(const o of W.games)if(!used.has(o.i)&&dayPT(o.t)===D.slate_date&&!o.off)GM.push({id:o.i,key:o.a.a+'@'+o.h.a,a:o.a.n,h:o.h.n,t:o.t,o:liveG(o.i)||o,rs:[],props:[],r0:null});
+  for(const o of others(D))if(!used.has(o.i))GM.push({id:o.i,key:o.a.a+'@'+o.h.a,a:o.a.n,h:o.h.n,t:o.t,o,rs:[],props:[],r0:null});
   const nm=new Map(GM.map(g=>[nk(g.key),g]));const find=q=>nm.get(nk(q.game));
   // one side per player and stat: the priced one, then the higher EV
   const best=new Map();for(const q of P.concat(TD)){const k=q.game+'|'+q.player+'|'+q.stat,x=best.get(k);if(!x||(q.live-x.live||(num(q.ev)??-9)-(num(x.ev)??-9)||(q.p||0)-(x.p||0))>0)best.set(k,q)}
   for(const q of best.values()){let g=find(q);if(!g){const s=splitGame(q.game);g={id:'x'+nk(q.game),key:q.game,a:s?s[0]:'',h:s?s[1]:q.game,t:q.start_utc,o:null,rs:[],props:[],r0:null};GM.push(g);nm.set(nk(q.game),g)}g.props.push(q);q.g=g}
   GM.sort((x,y)=>(WR.ms(x.t)||0)-(WR.ms(y.t)||0)||String(x.key).localeCompare(String(y.key)));
-  BETS=[];
+  BETS=[];POST=new Map((D.posted||[]).map(p=>[pkey(((W&&W.map)||{})[p.game_id]||p.game_id,{player:p.player,stat:statS(p.stat),m:p.market,sd:p.side}),p]));
   for(const g of GM){const add=x=>{g.bets.push(x);BETS.push(x)};g.bets=[];
     for(const r of g.rs)if(isBet(r))add({kind:'game',label:label(r),price:priceOf(r),p:num(r.blend_p),ev:num(r.ev),tier:tierOf(r),stake:stakeOf(r),g,r,res:r.result,m:r.market,sd:r.side,ln:num(r.line)});
     for(const q of g.props)if(q.live&&num(q.ev)>=EV_GATE&&(q.tier==='LOCK'||q.tier==='PLAY'))add({kind:q.kind||'prop',label:q.label,price:q.price,p:q.p,ev:q.ev,tier:q.tier,stake:q.stake,g,q,player:q.player,team:q.team,flag:q.flag,...track(q)});
@@ -205,7 +210,16 @@ const LV={COVERING:'g',LEADING:'g','ON PACE':'g',CASHED:'c',TRAILING:'t',LEVEL:'
 /* live state of a pick: a badge, and a bar toward the number. ESPN's running score only; the official result is written by the evening run */
 const liveB=(b,o)=>{const s=WR.status(b,o);if(!s||(!s.k&&s.pct==null&&!s.txt))return'';
   return `<div class="lvr"${WR.live.mode==='live'?' title="Live, from ESPN. Not the graded result."':''}>${s.k&&s.k!=='?'?`<span class="lvb ${LV[s.k]}">${s.k==='CASHED'?'<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>':''}${s.k}</span>`:''}${s.pct!=null&&s.k!=='?'?`<div class="sw${s.ok?' ok':s.k==='MISSED'?' no':''}"><i style="--w:${(s.pct*100).toFixed(0)}%"></i><span>${esc(s.txt)}</span></div>`:`<span class="lvt">${esc(s.txt)}</span>`}</div>`};
-const sweatB=b=>b.res?'':liveB(b,b.g.o);
+/* a backtest note: a small flag that opens its text, and stays as it was left when the card is drawn again */
+const FG=new Set(),flagB=(t,k)=>{if(!t)return'';k=k+'|'+t;const on=FG.has(k);return `<span class="fgw"><button type="button" class="fg" data-fg="${esc(k)}" aria-expanded="${on}">⚑ Backtest note</button><small class="cal"${on?'':' hidden'}>${esc(t)}</small></span>`};
+/* the bet as it was first posted: its stake and price are the ones the record counts */
+let POST=new Map();const pkey=(g,b)=>[g,b.player||'game',b.player?(b.stat||''):b.m,b.sd].join('|').toLowerCase();
+const postOf=b=>POST.get(pkey(b.g.id,{player:b.player,stat:b.q&&b.q.stat,m:b.m,sd:b.sd}));
+/* units won or lost at the posted stake, once the evening run has graded it */
+const resOf=b=>b.res||(postOf(b)||{}).result||'';
+const unitsOf=b=>{const p=postOf(b)||{},res=p.result||b.res,s=num(p.stake_u)??b.stake,d=num(p.dec)||a2d(b.price);return !res||s==null||!d?null:res==='WIN'?s*(d-1):res==='LOSS'?-s:0};
+const uS=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2)+'u';
+const sweatB=b=>resOf(b)?'':liveB(b,b.g.o);
 
 /* a school the art file does not list yet still gets its logo from the ticker set */
 const teamO=(g,s)=>(g.o||{})[s],LG=(g,s,sz)=>{const n=s==='a'?g.a:g.h,t=teamO(g,s);return !(AS.teams[tK(n)]||{}).f&&t&&hasTL?WRM.img({s:SPORT,kind:'team',id:t.id,abbr:t.a,name:t.n||n,src:t.lg?WR.base+t.lg:'',gone:t.nl,cls:'tl',w:sz,st:`--ts:${sz}px`}):TL(n,sz)},
@@ -218,16 +232,27 @@ function topCard(b){const g=b.g,vs=g.o&&g.o.st!=='pre'?`${esc(AB(g,'a'))} <b cla
   const lead=b.player?`<div class="pp-hs">${face(b.player,b.team,44)}</div>`:`<div class="pk-lg">${LG(g,'a',30)}${LG(g,'h',30)}</div>`;
   return `<article class="pk bk t-${esc(b.tier)}${g.c1?' cs':''}${isPO(g)?' po':''}" ${stripe(g)}${DQ(b.player,b.team,g.a,g.h,...QG(matchup({game:g.key,away:g.a,home:g.h})))} data-jump="${esc(g.id)}" data-eye="${esc(g.id)}">${lead}
   <div class="pk-main"><div class="pk-match"><span>${vs}</span>${when(g)}</div><button class="pk-pick" type="button">${esc(b.label)} <span class="px">${esc(amS(b.price))}</span></button>
-  <div class="pk-sub"><span>Model ${pct0(b.p)}</span>${b.flag?`<span class="cal">⚑ ${esc(b.flag)}</span>`:''}</div>${sweatB(b)}</div>
-  <div class="pk-side">${evB(b.ev,b.tier)}<div class="pk-t2">${b.res?resB(b.res):badge(b.tier)}${stk(b.stake)}</div></div></article>`}
+  <div class="pk-sub"><span>Model ${pct0(b.p)}</span>${flagB(b.flag,b.label)}</div>${sweatB(b)}</div>
+  <div class="pk-side">${stB(b)===2?doneB(b):evB(b.ev,b.tier)}<div class="pk-t2">${resOf(b)?resB(resOf(b)):badge(b.tier)}${stk(b.stake)}</div></div></article>`}
+/* 0 being played, 1 still to come, 2 over */
+const stB=b=>resOf(b)?2:b.g.o&&b.g.o.st==='post'?2:b.g.o&&b.g.o.st==='in'?0:1;
+/* a finished bet shows what it paid. Its value before the game no longer says anything */
+const doneB=b=>{const u=unitsOf(b);return b.tier==='LEAN'?'':u==null?'<span class="tg">Not graded yet</span>':`<span class="pu ${u>0?'up':u<0?'dn':''}">${uS(u)}</span>`};
+const GRPS=[['Live',(a,b)=>(b.ev||0)-(a.ev||0)],['Upcoming',(a,b)=>(WR.ms(a.g.t)||0)-(WR.ms(b.g.t)||0)||(b.ev||0)-(a.ev||0)],['Settled',(a,b)=>(WR.ms(b.g.t)||0)-(WR.ms(a.g.t)||0)||(b.ev||0)-(a.ev||0)]];
+function groups(L){const G=GRPS.map(([n,f],i)=>[n,L.filter(b=>stB(b)===i).sort(f),i]).filter(x=>x[1].length);
+  return G.map(([n,X,i])=>{let t='';if(i===2){const U=X.map(unitsOf).filter(u=>u!=null),w=X.filter(b=>resOf(b)==='WIN').length,l=X.filter(b=>resOf(b)==='LOSS').length;if(U.length)t=`${w}-${l} · ${uS(U.reduce((a,b)=>a+b,0))}`}
+    return (G.length>1||i!==1?`<h3 class="tg-h g${i}">${n}<span>${t||X.length}</span></h3>`:'')+X.map(topCard).join('')}).join('')}
 function renderTop(){
   const cap=GM.filter(g=>g.rs.length).length<=3?3:2,n={},shown=[],more={};
-  for(const b of BETS){if(!inWin(b.g.t)||!inConf(b.g))continue;const k=b.g.id;n[k]=(n[k]||0)+1;if(n[k]>cap)more[k]=(more[k]||0)+1;else shown.push(b)}
+  for(const b of BETS){if(!inWin(b.g.t)||!inConf(b.g))continue;if(stB(b)!==1){shown.push(b);continue}const k=b.g.id;n[k]=(n[k]||0)+1;if(n[k]>cap)more[k]=(more[k]||0)+1;else shown.push(b)}
   const tot=BETS.reduce((s,b)=>s+(b.stake||0),0);
   $('top-n').textContent=BETS.length?`${BETS.length} ${BETS.length===1?'bet':'bets'} · ${u2(tot)}`:'';
   let h='';
-  if(shown.length)h=shown.map(topCard).join('');
-  else if(!GM.length)h=`<div class="empty slim"><b>${esc(T.off||'No games today')}</b><span>${esc(T.none)}</span></div>`;
+  const z=MST(),nxt=z.next?SuiteTime.smart(z.next):'';
+  if(shown.length)h=groups(shown);
+  else if(z.k==='paused')h=`<div class="empty slim"><b>Picks are paused</b><span>${z.back?'They come back '+esc(SuiteTime.date(z.back))+'.':'No return date is set.'}${GM.length?' Scores below are live.':''}</span></div>`;
+  else if(!GM.length)h=z.k==='off'?`<div class="empty slim"><b>Off-season</b><span>${z.back?'Picks come back '+esc(SuiteTime.date(z.back))+'.':''}</span></div>`:`<div class="empty slim"><b>${esc(T.off||'No games today')}</b><span>${esc(SPORT==='tennis'?'No priced matches right now.':T.none)}</span></div>`;
+  else if(!TODAY)h=`<div class="empty slim"><b>Today’s picks aren’t in yet</b><span>${nxt?'The next ones reach this page around '+esc(nxt)+'.':''}</span></div>`;
   else if(BETS.length)h='<div class="empty slim"><b>Nothing in this view</b><span>Clear the filters to see every bet.</span></div>';
   else{const L=GM.flatMap(g=>g.lean.map(r=>({r,g}))).filter(x=>inConf(x.g)&&inWin(x.g.t)).sort((a,b)=>num(b.r.ev)-num(a.r.ev)).slice(0,3);
     h=`<div class="empty slim"><b>No bets today</b><span>${L.length?'Nothing clears the +2% edge gate. The small edges below are not bets:':'No posted price beats the model’s number.'}</span></div>`+
@@ -238,7 +263,7 @@ function renderTop(){
 
 /* ---- Layer 2: every game */
 function lineCells(g){const fr=((W&&W.fair)||{})[gkey(g.r0||{})]||{},out=[];
-  const cell=(nm,book,px,fair,r)=>{const t=tierOf(r),on=isBet(r);out.push(`<div class="lc-c${on?' on':''}"><span class="lc-k">${esc(nm)}</span><b>${esc(book)}${px!=null?` <small>${esc(amS(px))}</small>`:''}</b><span class="lc-m">Model <em>${esc(fair)}</em></span>${evB(r.ev,t)}</div>`)};
+  const cell=(nm,book,px,fair,r)=>{const t=tierOf(r),on=isBet(r);out.push(`<div class="lc-c${on?' on':''}"><span class="lc-k">${esc(nm)}</span><b>${esc(book)}${px!=null?` <small>${esc(amS(px))}</small>`:''}</b><span class="lc-m">Model <em>${esc(fair)}</em></span>${px!=null?evB(r.ev,t):''}</div>`)};
   const ab=s=>s==='home'||s==='away'?AB(g,s==='home'?'h':'a'):s==='draw'?'Draw':String(s).split(/\s+/).pop(),top=m=>best(g.rs,m);
   const s=top('spread');if(s&&num(s.line)!=null){const v=num(s.line),pick=num(s.ev)>0,fh=num(fr.spread);   // a side is named only when it beats its price; otherwise the favourite's line shows
     const side=pick?s.side:v<=0?s.side:s.side==='home'?'away':'home',bl=side===s.side?v:-v,fl=fh==null?null:side==='home'?fh:-fh;
@@ -252,24 +277,24 @@ const inPF=(q,f)=>f==='all'?true:f==='td'?q.kind==='td':f==='yd'?q.kind!=='td':q
 const pRank=(a,b)=>(b.live-a.live)||TR[a.tier]-TR[b.tier]||((b.ev??-9)-(a.ev??-9))||((b.p??0)-(a.p??0));
 function propRow(q,i,cap){const bet=q.live&&(q.tier==='LOCK'||q.tier==='PLAY'),td=q.kind==='td';
   const what=td?q.stat:`${q.side} ${q.line} ${q.stat}`;const lv=liveB({player:q.player,...track(q)},q.g&&q.g.o);
-  return `<li class="pr${/lvb c/.test(lv)?' hit':''} t-${esc(q.tier)}${q.live?'':' un'}${i>=cap?' more':''}">${face(q.player,q.team,34,q.aid)}<div class="pr-m"><b>${esc(q.player)}</b><span>${esc(what)}${q.live?` <em class="px">${esc(amS(q.price))}</em>`:''}</span>${q.flag?`<small class="cal">⚑ ${esc(q.flag)}</small>`:''}${lv}</div>
+  return `<li class="pr${/lvb c/.test(lv)?' hit':''} t-${esc(q.tier)}${q.live?'':' un'}${i>=cap?' more':''}">${face(q.player,q.team,34,q.aid)}<div class="pr-m"><b>${esc(q.player)}</b><span>${esc(what)}${q.live?` <em class="px">${esc(amS(q.price))}</em>`:''}</span>${flagB(q.flag,q.label)}${lv}</div>
   <div class="pr-f"><span>${td&&q.p<.1?(q.p*100).toFixed(1)+'%':pct0(q.p)}</span><small>${td&&q.p>0&&q.p<1?'fair '+esc(amS(q.p>=.5?-100*q.p/(1-q.p):100*(1-q.p)/q.p)):'model'}</small></div>
-  <div class="pr-e">${q.live?(num(q.ev)>0?evB(q.ev,q.tier):(num(q.ev)!=null?evB(q.ev,'PASS'):'')+'<span class="tg">no edge</span>')+(bet?stk(q.stake):''):`<span class="tg">target</span>`}</div></li>`}
+  <div class="pr-e">${q.live?(num(q.ev)>0?evB(q.ev,q.tier):(num(q.ev)!=null?evB(q.ev,'PASS'):'')+'<span class="tg">no edge</span>')+(bet?stk(q.stake):''):`<span class="tg">no price</span>`}</div></li>`}
 function propsBox(g){if(!g.props.length)return'';const f=PF.get(g.id)||'all',F=(PROPF[SPORT]||[['all','All']]).filter(([k])=>k==='all'||g.props.some(q=>inPF(q,k)));
   // "All" lists what qualifies: priced lines with an edge, then model targets. The TDs view also lists priced touchdowns without an edge, marked "no edge"
   let L=g.props.filter(q=>inPF(q,f)&&(f==='td'||!q.live||num(q.ev)>0)&&!(f!=='td'&&q.kind==='td'&&!q.live&&q.stat==='First TD')).sort(pRank);
-  const pr=L.filter(q=>q.live),un=L.filter(q=>!q.live),all=ALLP.has(g.id),cap=all?999:SHOW;
+  if(g.o&&g.o.st==='post')L=L.filter(q=>q.live);const pr=L.filter(q=>q.live),un=L.filter(q=>!q.live),all=ALLP.has(g.id),cap=all?999:SHOW;
   const capU=Math.max(0,cap-pr.length);
   if(!L.length)return'';
   return `<div class="ps"><div class="ps-h"><h4>Props</h4>${F.length>2||f!=='all'||F.some(x=>x[0]==='td')&&F.length>1?`<div class="pls sm" role="group" aria-label="Prop markets">${F.map(([k,n])=>`<button type="button" class="pil" data-pf="${esc(k)}" aria-pressed="${k===f}">${esc(n)}</button>`).join('')}</div>`:''}</div>
   ${pr.length?`<ul class="prs">${pr.map((q,i)=>propRow(q,i,cap)).join('')}</ul>`:''}
-  ${un.length?`<div class="un-h${capU?'':' more'}">Model targets · no posted price</div><ul class="prs">${un.map((q,i)=>propRow(q,i,capU)).join('')}</ul>`:''}
+  ${un.length?`<div class="un-h${capU?'':' more'}">Model numbers, no price</div><ul class="prs">${un.map((q,i)=>propRow(q,i,capU)).join('')}</ul>`:''}
   ${L.length>SHOW&&!all?`<button type="button" class="lk sa" data-all="1">Show all (${L.length})</button>`:''}</div>`}
-function gameCard(g){const o=g.o,cells=lineCells(g),nb=g.bets.length,q=g.props.filter(q=>!q.live||num(q.ev)>0),empty=!nb&&!q.length&&!g.lean.length;
+function gameCard(g){const o=g.o,cells=lineCells(g),nb=g.bets.length,q=g.props.filter(q=>q.live?num(q.ev)>0:!(o&&o.st==='post')),empty=!nb&&!q.length&&!g.lean.length;
   const top=g.bets.some(b=>b.tier==='LOCK')?'LOCK':nb?'PLAY':'';
   const tag=(o&&o.rd?`<span class="bd rd">${esc(o.rd)}</span>`:'')+(g.t25&&!(o&&o.a.sd)?'<span class="bd t25">Top 25</span>':'')+(o&&o.k==='bowl'&&o.nt?`<span class="bd bw">${esc(o.nt)}</span>`:'');
   const cl=[...new Set(g.cf.filter(Boolean))].map(confL).join('');
-  const verdict=nb?`<span class="vd ${top}">${nb} ${nb===1?'bet':'bets'}</span>`:g.held?'<span class="vd held">Held · Injury/News Check</span>':empty?`<span class="vd no">${g.rs.length?'No qualifying plays':'No line logged'}</span>`:`<span class="vd lo">${g.lean.length?'Small edge':'Targets'}</span>`;
+  const verdict=nb?`<span class="vd ${top}">${nb} ${nb===1?'bet':'bets'}</span>`:g.held?'<span class="vd held">Held · Injury/News Check</span>':empty?`<span class="vd no">${g.rs.length?'No qualifying plays':!TODAY?(MST().k!=='on'||(o&&o.st!=='pre')?'Scores only':'Picks to come'):'No line logged'}</span>`:`<span class="vd lo">${g.lean.length?'Small edge':'Model numbers'}</span>`;
   const ball=o&&o.fb&&WR.live.mode==='live'?o.fb:null,has=s=>ball&&ball.pos&&ball.pos===o[s].id?'<svg class="bl" viewBox="0 0 24 24" width="15" height="15" role="img" aria-label="Has the ball"><path d="M3 12c3-6 15-6 18 0-3 6-15 6-18 0z" fill="#C77B3B"/><path d="M8.5 12h7M10.5 10.6v2.8M13.5 10.6v2.8" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>':o&&o.st==='in'&&o[s].sv?'<i class="sv-d" title="Serving"></i>':'';
   const tm=(n,s)=>`<span class="gt-t">${LG(g,s,empty?20:26)}<span class="gt-n"><span class="fl">${esc(n)}</span><span class="ab">${esc(AB(g,s))}</span></span>${ranks((o||{})[s])}${has(s)}${scoreT(g,s)}${o&&o.st==='post'&&o[s].w&&!scoreT(g,s)?'<span class="rs WIN">Won</span>':''}</span>`;
   const short=empty&&cells.length?`<span class="ls">${esc(lineText(g))}</span>`:'';
@@ -278,7 +303,7 @@ function gameCard(g){const o=g.o,cells=lineCells(g),nb=g.bets.length,q=g.props.f
   return `<details class="gm${empty?' mt':''}${nb?' has-play':''}${g.t25&&!isPO(g)?' au':''}${g.c1?' cs':''}${isPO(g)?' po':''}" id="g-${esc(g.id)}" data-id="${esc(g.id)}" data-eye="${esc(g.id)}" ${stripe(g)}${dq}${isO?' open':''}>
   <summary><div class="gh">${when(g)}${ball?`${ball.rz?'<span class="bd rz">Red zone</span>':''}${ball.dn||ball.at?`<span class="dn">${esc([ball.dn,ball.at].filter(Boolean).join(' · '))}</span>`:''}`:''}${cl}${tag}${o&&o.tv&&o.st!=='post'?`<span class="tv">${esc(o.tv)}</span>`:''}<span class="ve">${verdict}<svg class="chv" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div>
   <div class="gt-r">${tm(g.a,'a')}<span class="gt-at">${o&&o.neu||vs!=='@'?'vs':'@'}</span>${tm(g.h,'h')}${short}</div>${empty?'':`<div class="lcs">${cells.join('')}</div>`}</summary>
-  <div class="gb">${empty?(cells.length?`<div class="lcs">${cells.join('')}</div>`:'<p class="fine">The next run logs this game’s lines.</p>'):''}
+  <div class="gb">${empty?(cells.length?`<div class="lcs">${cells.join('')}</div>`:`<p class="fine">${MST().k==='paused'?'Scores only while picks are paused.':!TODAY?(o&&o.st!=='pre'?'This game started before today’s first run.':'The next run logs this game’s lines.'):'The model logged no line for this game.'}</p>`):''}
   ${nb||g.lean.length?`<ul class="bts">${g.bets.filter(b=>b.kind==='game').map(b=>`<li class="bt t-${b.tier}"><b>${esc(b.label)} <em class="px">${esc(amS(b.price))}</em></b><span class="bt-r">${evB(b.ev,b.tier)}${b.res?resB(b.res):badge(b.tier)}${stk(b.stake)}</span>${sweatB(b)}</li>`).join('')}${g.lean.map(r=>`<li class="bt t-LEAN"><b>${esc(label(r))} <em class="px">${esc(amS(priceOf(r)))}</em></b><span class="bt-r">${evB(r.ev,'LEAN')}${r.result?resB(r.result):''}<span class="tier LEAN">Small edge, no bet</span></span>${r.result?'':liveB({m:r.market,sd:r.side,ln:num(r.line)},o)}</li>`).join('')}</ul>`:''}
   ${propsBox(g)}${g.r0&&g.r0.actual?`<p class="fine">Final: ${esc(trimZ(g.r0.actual))}</p>`:''}</div></details>`}
 function lineText(g){const s=best(g.rs,'spread'),o=best(g.rs,'total'),x=[];if(s&&num(s.line)!=null){const v=num(s.line),sd=v<=0?s.side:s.side==='home'?'away':'home';x.push(AB(g,sd==='home'?'h':'a')+' '+WR.ln(-Math.abs(v)))}
@@ -286,7 +311,7 @@ function lineText(g){const s=best(g.rs,'spread'),o=best(g.rs,'total'),x=[];if(s&
   if(o)x.push('O/U '+lnS(o.line));return x.join(' · ')}
 let HP=[];                                                             // each card's HTML as last written
 function renderGames(){const L=GM.filter(inConf),el=$('slate');$('slate-n').textContent=GM.length?GM.length+' '+(GM.length>1?NOUN+(NOUN==='match'?'es':'s'):NOUN):'';
-  if(!GM.length){el.innerHTML=`<div class="empty slim"><b>Off day</b><span>${esc(T.none)}</span></div>`;return}
+  if(!GM.length){const off=MST().k==='off';$('sec-slate').hidden=off;HP=[];el.innerHTML=off?'':`<div class="empty slim"><b>No games today</b><span>${esc(SPORT==='tennis'?'No priced matches right now.':T.none)}</span></div>`;return}$('sec-slate').hidden=false;
   let day='';if(SOFT&&L.length===HP.length&&L.every((g,i)=>HP[i].id===g.id)){L.forEach((g,i)=>{if(!DIRTY.has(g.id))return;const h=gameCard(g);if(HP[i].h===h)return;const x=document.getElementById('g-'+g.id);if(x){const t=document.createElement('template');t.innerHTML=h;WR.one(x,t.content.firstElementChild)}HP[i].h=h});return}
   const P=L.map(g=>{const d=WR.T.day(g.t);let h='';if(d!==day){if(day||d!==WR.T.day(Date.now()))h=`<h3 class="dy">${esc(new Date(WR.ms(g.t)).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</h3>`;day=d}return [h,gameCard(g)]});
   HP=L.map((g,i)=>({id:g.id,h:P[i][1]}));el.innerHTML=P.length?P.map(x=>x.join('')).join(''):'<div class="empty slim"><b>No games in this view</b><span>Pick another conference to see more.</span></div>'}
@@ -315,7 +340,8 @@ function bars(){const pil=(k,v,n,x)=>`<button type="button" class="pil${x?' cf':
   $('top-f').hidden=!BETS.length;$('top-f').innerHTML=[['all','All Day'],['2h','Next 2h'],['eve','Evening']].map(([v,n])=>pil('time',v,n)).join('');
   const cf=$('conf-f');if(!cf)return;const have=new Set(GM.flatMap(g=>g.cf));if(!W||!W.bar||!GM.length){cf.hidden=true;return}cf.hidden=false;
   cf.innerHTML=pil('conf','All','All')+pil('conf','Top 25','Top 25')+W.bar.map(b=>{const c=confC(b)||{};return pil('conf',b,confL(b)+esc(b),` style="--c:${esc(c.c||'#8FA3C8')}"${have.has(b)?'':' data-none="1"'}`)}).join('')}
-document.addEventListener('click',e=>{const p=e.target.closest('.pil[data-k]');if(p){ST[p.dataset.k]=p.dataset.v;for(const x of document.querySelectorAll(`.pil[data-k="${p.dataset.k}"]`))x.setAttribute('aria-pressed',String(x===p));renderTop();if(p.dataset.k==='conf')renderGames();window.SuiteSearch&&SuiteSearch.refresh();return}
+document.addEventListener('click',e=>{const fg=e.target.closest('.fg');if(fg){const k=fg.dataset.fg,on=!FG.has(k);on?FG.add(k):FG.delete(k);for(const x of document.querySelectorAll('.fg'))if(x.dataset.fg===k){x.setAttribute('aria-expanded',String(on));x.nextElementSibling.hidden=!on}return}
+  const p=e.target.closest('.pil[data-k]');if(p){ST[p.dataset.k]=p.dataset.v;for(const x of document.querySelectorAll(`.pil[data-k="${p.dataset.k}"]`))x.setAttribute('aria-pressed',String(x===p));renderTop();if(p.dataset.k==='conf')renderGames();window.SuiteSearch&&SuiteSearch.refresh();return}
   const j=e.target.closest('[data-jump]');if(j)return jump(j.dataset.jump);
   const d=e.target.closest('details.gm');if(!d)return;const g=GM.find(x=>x.id===d.dataset.id),f=e.target.closest('[data-pf]'),a=e.target.closest('[data-all]');
   if(g&&(f||a)){e.preventDefault();if(f){PF.set(g.id,f.dataset.pf);ALLP.delete(g.id)}else ALLP.add(g.id);d.querySelector('.ps').outerHTML=propsBox(g);const n=f&&d.querySelector(`[data-pf="${f.dataset.pf}"]`);n&&n.focus()}});
@@ -334,17 +360,18 @@ function render(D){CUR=D;const day=D.slate_date;TODAY=isCur(day);build(D);mode()
   bars();const top=renderTop();renderHeld(D,TODAY?(D.slate||[]).filter(r=>r.kind!=='prop'):[],TODAY);renderParlays();renderGames();engine(D);
   window.SuiteSearch&&SuiteSearch.refresh();
   $('tp-date').textContent=dayL(TODAY?day:todayPT());
-  $('tp-sum').innerHTML=GM.length?`<span><b class="n">${top.n}</b> ${top.n===1?'bet':'bets'}</span><span><b class="n">${top.u?u2(top.u):'0u'}</b> staked</span><span><b class="n">${GM.length}</b> ${GM.length===1?NOUN:NOUN+(NOUN==='match'?'es':'s')}</span>`:`<span>${day&&!TODAY?'Last slate '+esc(dayL(day)):'No slate today'}</span>`;
+  const sea=(((D.record||{}).posted||{}).all)||null,seaS=sea&&sea.staked_u?`<span class="sea">Season <b class="n ${sea.staked_ret_u>0?'up':sea.staked_ret_u<0?'dn':''}">${uS(num(sea.staked_ret_u)||0)}</b></span>`:'';
+  $('tp-sum').innerHTML=(GM.length&&TODAY?`<span><b class="n">${top.n}</b> ${top.n===1?'bet':'bets'}</span><span><b class="n">${top.u?u2(top.u):'0u'}</b> staked</span><span><b class="n">${GM.length}</b> ${GM.length===1?NOUN:NOUN+(NOUN==='match'?'es':'s')}</span>`:(GM.length?`<span><b class="n">${GM.length}</b> ${GM.length===1?NOUN:NOUN+(NOUN==='match'?'es':'s')} today</span>`:'')+`<span>${day&&!TODAY?'Last picks '+esc(dayL(day)):'No picks today'}</span>`)+seaS;
   $('tp-upd').textContent=D.last_logged_utc?`Updated ${ptD(D.last_logged_utc)}${(D.stages||[]).includes('pre_lock')?' · pre-lock':(D.stages||[]).length?' · morning lines':''}`:'Waiting for the first run'}
 let H0=false;
 let SOFT=false;                                                          // a live refresh writes into the cards on screen instead of drawing them again
 function put(el,h){if(SOFT)WR.morph(el,h);else el.innerHTML=h}
 /* what a card shows of its running game. The clock's own text is left out: the one-second timer writes that. A pace moves with the clock, so it is worked out again each minute */
 const st1=o=>o?[o.st,o.off||'',o.ck2?'c'+o.ck2.sfx+(o.ck2.run?Math.ceil(WR.secs(o)/60):'='):o.d,o.a.sc,o.h.sc,o.a.fn,o.h.fn,o.a.w,o.h.w,o.fb?Object.values(o.fb).join():'',o.a.sv,(WR.live.box.get(String(o.i))||{}).at].join('~'):'';
-let SIG=new Map(),SIGX='',DIRTY=new Set();
-function redraw(){if(!CUR)return;const m=WR.live.mode,first=!SIG.size||SIG.get('')!==m;DIRTY=new Set();let shape=first;
+let NO=-1,SIG=new Map(),SIGX='',DIRTY=new Set();
+function redraw(){if(!CUR)return;const m=WR.live.mode,first=!SIG.size||SIG.get('')!==m,no=others(CUR).length;DIRTY=new Set();let shape=first||no!==NO;NO=no;
   for(const g of GM){const o=WR.live.games.get(String(g.id)),s=st1(o),w=SIG.get(g.id);if(s===w&&!first)continue;SIG.set(g.id,s);DIRTY.add(g.id);if((w||'').split('~',2).join()!==s.split('~',2).join())shape=true}
-  SIG.set('',m);const x=XL().map(l=>st1(legGameO(l))).join('|'),more=x!==SIGX;SIGX=x;if(!DIRTY.size&&!more)return;
+  SIG.set('',m);const x=XL().map(l=>st1(legGameO(l))).join('|'),more=x!==SIGX;SIGX=x;if(!DIRTY.size&&!more&&!shape)return;
   if(shape)build(CUR);const mine=shape||GM.some(g=>DIRTY.has(g.id)&&(g.bets.length||g.lean.length||g.props.some(q=>q.live)));SOFT=true;try{if(mine)renderTop();renderGames();if(mine||more)renderParlays()}finally{SOFT=false}
   if(shape||($('sq-in')||{}).value)window.SuiteSearch&&SuiteSearch.refresh()}
 function hashJump(){const m=/^#g-([\w-]+)$/.exec(location.hash);if(m)jump(m[1])}
@@ -353,12 +380,12 @@ function renderEngine(D){
   const PB=(D.record||{}).posted,key=r=>[r.game_id||r.date+r.game,r.market,r.side,r.player||''].join('|'),bk=new Set((D.posted||[]).map(key));
   const L=PB?(D.posted||[]).filter(r=>r.result&&r.kind!=='td').concat((D.ledger||[]).filter(r=>!['LOCK','PLAY'].includes(r.tier)&&!bk.has(key(r)))).sort((a,b)=>String(b.date).localeCompare(String(a.date))):D.ledger||[];
   const R=PB?{LOCK:(PB.by[0]||{}).all,PLAY:(PB.by[1]||{}).all,LEAN:(D.record.splits||[]).find(x=>/^Small/.test(x.name))}:D.report||{};
-  const tile=(lab,a)=>{a=a||{};const st=(a.w||0)+(a.l||0);return `<div class="eg-tile"><span>${lab}</span><b class="n">${a.w||0}–${a.l||0}${a.p?'–'+a.p:''}</b><small class="n">${st?`<span>ROI ${(a.roi>=0?'+':'−')+Math.abs((a.roi||0)*100).toFixed(1)}%</span>`:'no graded bets'}${a.clv!=null?` · <span>CLV ${(a.clv>=0?'+':'−')+Math.abs(a.clv*100).toFixed(1)}%</span>`:''}</small></div>`};
+  const tile=(lab,a)=>{a=a||{};const st=(a.w||0)+(a.l||0);const sk=num(a.staked_u),rv=sk?num(a.staked_roi):num(a.roi);return `<div class="eg-tile"><span>${lab}</span><b class="n">${a.w||0}–${a.l||0}${a.p?'–'+a.p:''}</b><small class="n">${st?(sk?`<span>${uS(num(a.staked_ret_u)||0)}</span> · `:'')+`<span>${sk?'':'Flat '}ROI ${(rv>=0?'+':'−')+Math.abs((rv||0)*100).toFixed(1)}%</span>`:'no graded bets'}${a.clv!=null?` · <span>CLV ${(a.clv>=0?'+':'−')+Math.abs(a.clv*100).toFixed(1)}%</span>`:''}</small></div>`};
   const cb=D.clv_beat||{};
-  const row=r=>{const u=r.result==='WIN'?(+r.dec-1):r.result==='LOSS'?-1:0;return `<li><span class="rc-res ${esc(r.result)}">${r.result==='WIN'?'W':r.result==='LOSS'?'L':'P'}</span><span class="eg-lab">${hasArt?(r.player?`<span class="rc-lead">${HS(r.player,r.team,22)}</span>`:(()=>{const [a,h]=teams(r);return a||h?`<span class="rc-lead">${TL(a,18)}${TL(h,18)}</span>`:''})()):''}${esc(label(r))}<small>${esc({LEAN:'small edge',PASS:'no bet',HOLD:'held'}[tierOf(r)]||tierOf(r))}${r.status==='downgraded_pregame'?' · downgraded pregame':''} · ${esc(r.date||'')} · ${esc(amS(priceOf(r)))}${num(r.ev)!=null?` · EV ${(num(r.ev)>=0?'+':'−')+Math.abs(num(r.ev)*100).toFixed(1)}%`:''}${num(r.clv)!=null?` · CLV ${(num(r.clv)>=0?'+':'−')+Math.abs(num(r.clv)*100).toFixed(1)}%`:''}</small></span><b class="n">${u>=0?'+':'−'}${Math.abs(u).toFixed(2)}u</b></li>`};
+  const row=r=>{const bet=['LOCK','PLAY'].includes(r.tier),sz=bet?(num(r.stake_u)??1):1,u=(r.result==='WIN'?(+r.dec-1):r.result==='LOSS'?-1:0)*sz;return `<li><span class="rc-res ${esc(r.result)}">${r.result==='WIN'?'W':r.result==='LOSS'?'L':'P'}</span><span class="eg-lab">${hasArt?(r.player?`<span class="rc-lead">${HS(r.player,r.team,22)}</span>`:(()=>{const [a,h]=teams(r);return a||h?`<span class="rc-lead">${TL(a,18)}${TL(h,18)}</span>`:''})()):''}${esc(label(r))}<small>${esc({LEAN:'small edge',PASS:'no bet',HOLD:'held'}[tierOf(r)]||tierOf(r))}${r.status==='downgraded_pregame'?' · downgraded pregame':''} · ${esc(r.date||'')} · ${esc(amS(priceOf(r)))}${num(r.ev)!=null?` · EV ${(num(r.ev)>=0?'+':'−')+Math.abs(num(r.ev)*100).toFixed(1)}%`:''}${num(r.clv)!=null?` · CLV ${(num(r.clv)>=0?'+':'−')+Math.abs(num(r.clv)*100).toFixed(1)}%`:''}</small></span>${bet?`<b class="n">${u>=0?'+':'−'}${Math.abs(u).toFixed(2)}u</b>`:'<b class="n rc-mut">no stake</b>'}</li>`};
   const host=$('eng-ledger');
   if(host){host.innerHTML=`<h3 class="eg-h">Graded ledger</h3><div class="eg-tiles">${tile('LOCK',R.LOCK)}${tile('PLAY',R.PLAY)}${tile('Small edges',R.LEAN)}</div>
-    <p class="fine">Flat 1u at the logged price. CLV Beat: ${cb.n?`${pct0(cb.pct)} (${cb.beat}/${cb.n} +EV rows)`:'no graded +EV rows yet'}.</p>
+    <p class="fine">Bets count at the stake and price first posted. Small edges were never staked. CLV Beat: ${cb.n?`${pct0(cb.pct)} (${cb.beat}/${cb.n} +EV rows)`:'no graded +EV rows yet'}.</p>
     <ul class="eg-list" id="eg-list">${L.slice(0,12).map(row).join('')||'<li class="muted">No graded bets yet.</li>'}</ul>${L.length>12?'<button class="eg-more" id="eg-more" type="button">Show all graded</button>':''}`;
     const m=$('eg-more');if(m)m.onclick=()=>{$('eg-list').innerHTML=L.map(row).join('');m.remove()};}
   renderCfg(D);
@@ -414,14 +441,16 @@ const J=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>nul
 if(!CONF.no_weights)J('weights.json').then(w=>{WTS=w;if(DASH&&!EG)renderCfg(DASH)});
 /* load(): the page's own dash.json (unchanged file, unchanged fields) plus war.json (scores, polls, fair lines, tickets). Without war.json
    the board still draws every pick; only scores, polls, conferences and tickets are missing. */
-function load(o){o=o||{};return Promise.all([(o.dash||CONF.dash?fetch(o.dash||CONF.dash,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}):WR.dash(DASH))
+function load(o){o=o||{};const soft=!!o.soft&&!!DASH;return Promise.all([(o.dash||CONF.dash?fetch(o.dash||CONF.dash,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}):WR.dash(DASH))
     .then(D=>CONF.csv&&!(isCur(D.slate_date)&&(D.slate||[]).length&&(D.ledger||[]).length)?fetch(CONF.csv,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>t?fromCSV(D,parseCSV(t)):D).catch(()=>D):D),J(o.war||'war.json'),ASP,CONF.no_weights?J((window.WR_ART||'')+'data/parlays.json'):null])
-  .then(([D,w,a,xp])=>{XP=xp&&xp.v===1?xp:null;if(a&&(a.teams||a.players))AS={teams:{},players:{},flags:{},...a};indexAS();DASH=D;W=w&&w.v===1&&w.sport===SPORT?w:null;OPEN.clear();PF.clear();ALLP.clear();ST={time:'all',conf:'All'};
-    window.WR_HS=(W&&W.hs)||{};WR.live.games.clear();if(W){for(const o of W.games)for(const t of [o.a,o.h])for(const n of [t.n,t.a])WRM.learn(SPORT,isInd?'player':'team',n,t.id);WR.live.saved=W.generated_utc;WR.live.add(W.games);WR.live.add(W.tick||[])}
-    render(D);decorateRecent();if(!TK){TK=WR.ticker($('tk'),{sport:SPORT,jump});WR.live.on(redraw)}else TK.draw();WR.start(SPORT);hashJump()})
-  .catch(e=>{console.warn('board',e);$('top').innerHTML='<div class="empty"><b>Board offline</b><span>Could not load the latest picks. The next scheduled run rewrites them.</span></div>';$('sec-parlays').hidden=true;$('slate').innerHTML=''})}
+  .then(([D,w,a,xp])=>{XP=xp&&xp.v===1?xp:null;if(a&&(a.teams||a.players))AS={teams:{},players:{},flags:{},...a};indexAS();DASH=D;W=w&&w.v===1&&w.sport===SPORT?w:null;if(window.WRS)WRS.gen(SPORT,D.generated_utc);if(!soft){OPEN.clear();PF.clear();ALLP.clear();ST={time:'all',conf:'All'}}
+    window.WR_HS=(W&&W.hs)||{};if(!soft)WR.live.games.clear();if(W){for(const o of W.games)for(const t of [o.a,o.h])for(const n of [t.n,t.a])WRM.learn(SPORT,isInd?'player':'team',n,t.id);WR.live.saved=W.generated_utc;WR.live.sync(W.games);WR.live.sync(W.tick||[])}
+    render(D);if(soft)document.dispatchEvent(new Event('wr-data'));else decorateRecent();if(!TK){TK=WR.ticker($('tk'),{sport:SPORT,jump});WR.live.on(redraw)}else TK.draw();WR.start(SPORT);if(!soft)hashJump();marks()})
+  .catch(e=>{console.warn('board',e);if(soft)return;$('top').innerHTML='<div class="empty"><b>Board offline</b><span>Could not load the latest picks. The next scheduled run rewrites them.</span></div>';$('sec-parlays').hidden=true;$('slate').innerHTML=''})}
+/* the other sports' newest marks (open bets, results, ranks, logos) for the score bar: a page whose own model is paused carries an old list */
+function marks(){if(CONF.preview||!window.WRS)return;Promise.all(Object.keys(WRS.RUNS).filter(s=>s!==SPORT).map(s=>J((window.WR_ART||'')+'data/'+s+'.json').then(d=>{if(d&&d.sport===s&&Array.isArray(d.tick))WR.live.sync(d.tick)}))).then(()=>{TK&&TK.draw();WR.live.emit()})}
 window.SuiteBoard={load,jump};
-if(!CONF.preview)load();
+if(!CONF.preview)load().then(()=>{if(window.WRS){const w=WRS.watch((window.WR_ART||'')+'data/parlays.json',()=>load({soft:1}));SuiteBoard.refresh=w.now;w.start()}});
 /* Recent results (record.js): a 24px headshot for props, the team logo(s) for game picks */
 function leadFor(lab,act){const P=[...Object.keys(AS.players||{}),...Object.keys(AS.flags||{})].find(n=>lab===n||lab.startsWith(n+' '));if(P)return HS(P,'',24);
   const names=Object.keys(AS.teams||{}).sort((x,y)=>y.length-x.length);const t=names.find(n=>lab.startsWith(n+' '));if(t)return TL(t,20);
@@ -434,6 +463,7 @@ function decorateRecent(){if(!hasArt)return;const host=document.getElementById('
    shared suite-motion.js. sched.idle==='empty' (Tennis) shows the off-season label while the board has no slate. */
 (function(){const el=$('cd'),S=CONF.sched;if(!el)return;
   if(!window.SuiteCountdown){el.innerHTML='<span class="dot"></span><span class="cd-k">Schedule pending</span>';return}
+  if(window.WRS){SuiteCountdown.mount(el,{sources:[{next:now=>WRS.nextPicks(SPORT,now)}],grace:5*6e4,nowText:'new picks on the way',state:now=>WRS.bar(SPORT,now)});return}
   SuiteCountdown.mount(el,{sources:S&&Array.isArray(S.t)?[{name:CONF.label||'',t:S.t,m:S.m}]:[],label:'Next run',offLabel:'Off-season · next check',
     idle:S&&S.idle==='empty'?()=>document.documentElement.dataset.state==='off':null})})();
 /* UFC: second top bar counting down to the next card. conf.cards holds the upcoming cards (name, prelims and main-card starts,

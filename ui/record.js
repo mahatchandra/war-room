@@ -26,26 +26,26 @@ const CUT='downgraded_pregame',CUTL='<span class="rc-cut">Downgraded pregame</sp
 /* the append-only record: every bet as first posted, and the ones still a bet at the last run before the start */
 function posted(P){
   if(!P||!P.all)return '';
-  const cl=a=>a.roi==null?'':a.units>=0?'pos':'neg',n=P.all.n||0;
-  const tile=(t,s,a)=>`<div class="rc-tile"><span>${t}</span><b>${wlp(a)}</b><em class="${cl(a)}">${a.roi==null?'no graded bets':u2(a.units)+' · '+sg(a.roi)}</em><small>${s}</small></div>`;
-  const cell=a=>a.w+a.l+a.p?`${wlp(a)} <span class="rc-mut">${u2(a.units)}</span>`:'–';
+  const ret=a=>a.staked_u?a.staked_ret_u:a.units,cl=a=>a.roi==null?'':ret(a)>=0?'pos':'neg',n=P.all.n||0;
+  const tile=(t,s,a)=>`<div class="rc-tile"><span>${t}</span><b>${wlp(a)}</b><em class="${cl(a)}">${a.roi==null?'no graded bets':a.staked_u?u2(a.staked_ret_u)+' · '+sg(a.staked_roi):u2(a.units)+' · '+sg(a.roi)}</em><small>${a.staked_u?`on ${(+a.staked_u).toFixed(2)}u staked · flat 1u each ${u2(a.units)}<br>`:''}${s}</small></div>`;
+  const cell=a=>a.w+a.l+a.p?`${wlp(a)} <span class="rc-mut">${u2(ret(a))}</span>`:'–';
   const by=(P.by||[]).filter(g=>g.all.n).map(g=>`<tr><th scope="row">${esc(g.name)}</th><td>${cell(g.all)}</td><td>${cell(g.held)}</td><td>${cell(g.cut)}</td></tr>`).join('');
   return `<div class="rc-two">${tile('All Posted','every bet, as first posted',P.all)}${tile('Held to Tip','still a bet at the last run',P.held)}</div>
-    <p class="rc-sum">${P.cut.n?`${n} posted = ${P.held.n} held + ${P.cut.n} cut before the start (${wlp(P.cut)}, ${u2(P.cut.units)}).`:n?'No graded bet was cut before its start.':'No bet has been graded yet.'}${P.open?` ${P.open} still open.`:''}</p>
+    <p class="rc-sum">${P.cut.n?`${n} posted = ${P.held.n} held + ${P.cut.n} cut before the start (${wlp(P.cut)}, ${u2(ret(P.cut))}).`:n?'No graded bet was cut before its start.':'No bet has been graded yet.'}${P.open?` ${P.open} still open.`:''}</p>
     ${by?`<div class="rc-tw"><table class="rc-t rc-by"><thead><tr><th scope="col">Bets</th><th scope="col">All Posted</th><th scope="col">Held to Tip</th><th scope="col">Cut</th></tr></thead><tbody>${by}</tbody></table></div>`:''}`;
 }
 function record(R){
   if(!R||!Array.isArray(R.splits))return '';
   const P=R.posted,rows=R.splits.filter(a=>!P||!/^(All Posted|Held to Tip|Cut before)/.test(a.name)).map(a=>`<tr${/^(Bets|All picks)/.test(a.name)?' class="rc-all"':''}><th scope="row">${esc(a.name)}</th><td>${wlp(a)}</td>
-    <td class="${a.roi==null?'':a.roi>=0?'pos':'neg'}">${a.roi==null?'–':sg(a.roi)}</td><td class="${a.staked_roi==null?'':a.staked_roi>=0?'pos':'neg'}">${a.staked_u?sg(a.staked_roi)+`<span class="rc-mut"> ${(+a.staked_u).toFixed(2)}u</span>`:'–'}</td><td>${a.clv==null?'–':pts(a.clv)}</td></tr>`).join('');
+    <td class="${a.staked_roi==null?'':a.staked_roi>=0?'pos':'neg'}">${a.staked_u?sg(a.staked_roi)+`<span class="rc-mut"> ${u2(a.staked_ret_u)}</span>`:'–'}</td><td class="${a.roi==null?'':a.roi>=0?'pos':'neg'}">${a.roi==null?'–':sg(a.roi)}</td><td>${a.clv==null?'–':pts(a.clv)}</td></tr>`).join('');
   const un=(R.unpriced||[]).filter(a=>a.w+a.l).map(a=>`<tr><th scope="row">${esc(a.name)}</th><td>${a.w+a.l}</td><td>${pc(a.pred)}</td><td>${pc(a.hit)}</td></tr>`).join('');
   const L=R.last7||{};
   const rec=(R.recent||[]).map(r=>`<li><span class="rc-res ${esc(r.result)}">${r.result==='WIN'?'W':r.result==='LOSS'?'L':'P'}</span>
     <span class="rc-lab">${esc(r.label)}${r.status===CUT?' '+CUTL:''}</span><span class="rc-act">${esc(r.actual||'')}</span></li>`).join('');
   return `<div class="rc-card"><div class="rc-hd"><h2>Model Record</h2><span class="rc-pill">Last 7 days ${wlp(L)} · ${L.roi==null?'–':sg(L.roi)}</span></div>
-    ${P?posted(P)+`<p class="rc-sub">A posted LOCK or PLAY never leaves this record. It is graded at the line and price first posted, and a moved line stays one bet.</p><h3 class="rc-h3">Bets and small edges together</h3>`:''}
-    <p class="rc-sub">Only lines with a real sportsbook price. Bets are LOCK and PLAY; small edges are never staked. Flat ROI is 1u a pick; ¼ Kelly is what was actually staked.</p>
-    <div class="rc-tw"><table class="rc-t rc-rec"><thead><tr><th scope="col">Split</th><th scope="col">W-L-P</th><th scope="col">Flat ROI</th><th scope="col">¼ Kelly</th><th scope="col">CLV</th></tr></thead>
+    ${P?posted(P)+`<p class="rc-sub">A posted LOCK or PLAY never leaves this record. It is graded at the line, price and stake first posted, and a moved line stays one bet.</p><h3 class="rc-h3">Bets and small edges together</h3>`:''}
+    <p class="rc-sub">Only lines with a real sportsbook price. Bets are LOCK and PLAY; small edges are never staked. “At stake” is what was actually staked; “Flat 1u” counts every pick the same.</p>
+    <div class="rc-tw"><table class="rc-t rc-rec"><thead><tr><th scope="col">Split</th><th scope="col">W-L-P</th><th scope="col">At stake</th><th scope="col">Flat 1u</th><th scope="col">CLV</th></tr></thead>
     <tbody>${rows}</tbody></table></div>
     ${un?`<h3 class="rc-h3">Model accuracy without a price</h3><p class="rc-sub">Prop lines and touchdown chances no sportsbook had priced both ways. No bet, no units: only whether the model’s chance held up.</p>
     <div class="rc-tw"><table class="rc-t rc-cal"><thead><tr><th scope="col">Group</th><th scope="col">n</th><th scope="col">Pred</th><th scope="col">Hit</th></tr></thead><tbody>${un}</tbody></table></div>`:''}
@@ -117,7 +117,7 @@ function pm(P,L){
   const bias=(P.bias||[]).map(b=>`<li class="${b.flag?'flag':''}">${esc(b.text)}${b.flag?` · <b>${esc(b.flag)}</b>`:''}</li>`).join('');
   const cal=(P.calibration||[]).map(c=>`<tr${c.small?' class="sm"':''}><th scope="row">${esc(c.group)}</th><td>${c.n}</td><td>${pc(c.pred)}</td><td>${pc(c.hit)}</td>
     <td class="${Math.abs(c.gap)>=0.08&&!c.small?(c.gap<0?'neg':'pos'):''}">${c.gap>=0?'+':'−'}${Math.abs(Math.round(c.gap*100))}</td></tr>`).join('');
-  return `<details class="rc-pm"><summary><span>Nightly Post-Mortem</span><span class="rc-pill">${esc(P.date)} · ${wlp(P)}${P.units!=null?' · '+u2(P.units):''}</span></summary>
+  return `<details class="rc-pm"><summary><span>Nightly Post-Mortem</span><span class="rc-pill">${esc(P.date)} · ${wlp(P)}${P.units!=null?' · flat '+u2(P.units):''}</span></summary>
     <div class="rc-pmb">
     <h3 class="rc-h3">Where it went wrong</h3>${loss?`<ul class="rc-list rc-loss">${loss}</ul>`:'<p class="rc-sub">No losses on the latest settled night.</p>'}
     ${rs?`<h3 class="rc-h3">Loss causes, last 7 days</h3><div class="rc-why">${rs}</div>`:''}
@@ -134,5 +134,6 @@ function render(D){
 }
 /* built when Engine Details is first opened, from the dash.json the board has already read */
 const go=()=>(window.WR&&WR.dash?WR.dash():fetch('dash.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})).then(render).then(()=>document.dispatchEvent(new Event('wr-record'))).catch(()=>{});
+document.addEventListener('wr-data',()=>{if(document.querySelector('#record-sec .rc-card'))go()});
 const eng=document.getElementById('engine');if(eng&&!eng.open)eng.addEventListener('toggle',go,{once:true});else go();
 })();

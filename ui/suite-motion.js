@@ -9,8 +9,11 @@
        label:   'Next run',     // in-season label
        offLabel:'Off-season · next check',      // shown in the same bar when the month is outside m (or idle() is true)
        idle:    () => false,                    // optional: page-level "nothing on the slate" test (Tennis uses it)
-       showName:false                           // true on pages with several sources (the Hub): names the next one
+       showName:false,                          // true on pages with several sources: names the next one
+       grace, nowText,                          // how long "Updating now" stays, and what it says
+       state:now=>({label,off,blank})           // site.js: the label to show; blank = no countdown
      });
+     A source may also carry d (days of the month), w (weekdays) or next(now), its own answer.
    Page-level constants only: nothing here reads or writes dash.json, weights.json or any schedule. */
 (function(g){
   const TZ='America/Los_Angeles';
@@ -20,9 +23,9 @@
   const two=n=>String(n).padStart(2,'0');
   function nextRun_(src,now){const T=(src.t||[]).map(x=>x.split(':').map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(!T.length)return null;const p=pp(now);
     for(let k=0;k<400;k++){const dt=new Date(Date.UTC(p.year,p.month-1,p.day+k,12)),y=dt.getUTCFullYear(),mo=dt.getUTCMonth()+1,d=dt.getUTCDate();
-      if(src.m&&!src.m.includes(mo))continue;for(const [h,mi] of T){const u=toUTC(y,mo,d,h,mi);if(u>now)return u}}return null}
+      if(src.m&&!src.m.includes(mo))continue;if((src.d||src.w)&&!((src.d&&src.d.includes(d))||(src.w&&src.w.includes(dt.getUTCDay()))))continue;for(const [h,mi] of T){const u=toUTC(y,mo,d,h,mi);if(u>now)return u}}return null}
   /* the answer holds until that run starts, so it is kept: working it out takes hundreds of calendar conversions, too many for every second */
-  const MEM=new WeakMap();function nextRun(src,now){let L=MEM.get(src);const n=(src.t||[]).length;if(L){const c=L.find(c=>c.n===n&&now>=c.a&&now<c.v);if(c)return c.v}else MEM.set(src,L=[]);
+  const MEM=new WeakMap();function nextRun(src,now){if(src.next)return src.next(now);let L=MEM.get(src);const n=(src.t||[]).length;if(L){const c=L.find(c=>c.n===n&&now>=c.a&&now<c.v);if(c)return c.v}else MEM.set(src,L=[]);
     const v=nextRun_(src,now);if(v){L.unshift({a:now,v,n});if(L.length>4)L.pop()}return v}
   let MO=[0,0];const month=now=>{const k=Math.floor(now/6e4);if(MO[0]!==k)MO=[k,pp(now).month];return MO[1]};
   const offMonth=(src,now)=>!!(src.m&&!src.m.includes(month(now)));
@@ -59,20 +62,21 @@
     smart:(v,now)=>{const ms=parse(v);if(ms==null)return v==null?'':String(v);const n=now==null?Date.now():now,d=Math.abs(ms-n);
       return (dayKey(ms)===dayKey(n)&&d<864e5?F.time:d<6*864e5?F.dayTime:F.dateTime).format(new Date(ms))}};
   const setT=(e,v)=>{if(e&&e.textContent!==v)e.textContent=v};
-  function mount(el,o){if(!el)return null;o=o||{};const S=(o.sources||[]).filter(s=>s&&Array.isArray(s.t)&&s.t.length);
-    const label=o.label||'Next run',offLabel=o.offLabel||'Off-season · next check',GRACE=8*6e4;
+  function mount(el,o){if(!el)return null;o=o||{};const S=(o.sources||[]).filter(s=>s&&(s.next||(Array.isArray(s.t)&&s.t.length)));
+    const label=o.label||'Next run',offLabel=o.offLabel||'Off-season · next check',GRACE=o.grace||8*6e4;
     el.classList.add('cd');
     if(!S.length){el.innerHTML='<span class="dot"></span><span class="cd-k">Schedule pending</span>';return null}
     el.innerHTML='<span class="dot" aria-hidden="true"></span><span class="cd-k"><span class="cd-k1"></span><span class="cd-k2"></span></span><b class="cd-t"><span class="cd-hm">--:--:</span><span class="cd-s">--</span></b><span class="cd-w"></span>';
     const k1=el.querySelector('.cd-k1'),k2=el.querySelector('.cd-k2'),k={set t(v){const i=v.indexOf(' · ');setT(k1,i<0?v:v.slice(0,i));setT(k2,i<0?'':v.slice(i))}},hm=el.querySelector('.cd-hm'),ss=el.querySelector('.cd-s'),w=el.querySelector('.cd-w');let flip=false,lastS='';
     function pick(now){let best=null;for(const s of S){const n=nextRun(s,now);if(n&&(!best||n<best.n))best={n,s}}return best}
-    function tick(force){if(document.hidden&&!force)return;const now=Date.now();
+    function tick(force){if(document.hidden&&!force)return;const now=Date.now(),z=typeof o.state==='function'?o.state(now):null;
+      if(z&&z.blank){el.classList.add('off');el.classList.remove('now');k.t=z.label;setT(hm,'');setT(ss,'');lastS='';setT(w,'');return}
       const live=S.filter(s=>!offMonth(s,now)),justRan=live.map(s=>({s,r:nextRun(s,now-GRACE)})).find(x=>x.r&&x.r<=now);
       if(justRan){el.classList.add('now');el.classList.remove('off');k.t='Updating now';setT(hm,SuiteTime.time(justRan.r));setT(ss,'');lastS='';
-        setT(w,o.showName?'· '+justRan.s.name+' run':'· scheduled run');return}
+        setT(w,o.showName?'· '+justRan.s.name+' run':'· '+(o.nowText||'scheduled run'));return}
       el.classList.remove('now');const b=pick(now);if(!b){setT(hm,'--:--:');setT(ss,'--');return}
-      const isOff=(!live.length)||(typeof o.idle==='function'&&!!o.idle());el.classList.toggle('off',isOff);
-      k.t=isOff?offLabel:label;
+      const isOff=z?!!z.off:(!live.length)||(typeof o.idle==='function'&&!!o.idle());el.classList.toggle('off',isOff);
+      k.t=z?z.label:isOff?offLabel:label;
       let s=Math.max(0,Math.round((b.n-now)/1000));const dd=Math.floor(s/86400);s-=dd*86400;
       setT(hm,(dd?dd+'d ':'')+two(Math.floor(s/3600))+':'+two(Math.floor(s%3600/60))+':');
       const sv=two(s%60);if(sv!==lastS){lastS=sv;ss.textContent=sv;flip=!flip;ss.className='cd-s '+(flip?'tk-a':'tk-b')}

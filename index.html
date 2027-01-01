@@ -58,13 +58,18 @@ h1 span{color:var(--mut);font-weight:700}
 .st .dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
 .st.live .dot{background:var(--ok)}.st.live .k{color:var(--ok)}
 .st.off .k{color:var(--dim)}
-.st .nx{margin-left:auto;color:var(--dim);font-weight:700;text-align:right}
+.st .nx{margin-left:auto;color:var(--dim);font-weight:700;text-align:right}.st.live .dot{background:#FF5A5F}.st.live .k{color:#FF8A8D}.st .k,.st .td,.st .nx{white-space:nowrap}
+.up{color:var(--ok)!important}.dn{color:#F87171!important}.px{color:#5CC8F5}.chip .dot.lv{background:#FF5A5F}
+.nm i{font-style:normal;font-size:11px;color:var(--mut);font-weight:700}.bt-d{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}.bt-d.LOCK{background:#D4AF37}
+.bw{font-style:normal;display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;font-size:10px;font-weight:800;color:#07120D;background:#8593A8;margin-right:4px}.bw.W{background:var(--ok)}.bw.L{background:#F87171}
+.fold{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 2px 0;font-size:13px;color:var(--mut);font-weight:600}.fold>span{flex:1 1 100%;color:var(--dim);font-size:12px;font-weight:700}
+.fold a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 13px;border:1px solid var(--line);border-radius:10px;color:var(--mut);text-decoration:none;background:var(--card)}.fold a b{color:var(--ink)}.fold a:focus-visible{outline:2px solid #5CC8F5;outline-offset:2px}
 .empty{grid-column:1/-1;padding:18px;border:1px dashed var(--line2);border-radius:14px;color:var(--mut);font-weight:600}
 footer{margin-top:18px;padding:12px 2px 0;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;
   font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
 footer b{color:var(--mut)}
 </style>
-<link rel="stylesheet" href="ui/suite-motion.css?v=b8a6cb7d"><link rel="stylesheet" href="ui/ticker.css?v=b8a6cb7d"></head><body data-sport="hub">
+<link rel="stylesheet" href="ui/suite-motion.css?v=786a3c5f"><link rel="stylesheet" href="ui/ticker.css?v=786a3c5f"></head><body data-sport="hub">
 <nav class="tk" id="tk" aria-label="Scores"></nav>
 <div class="cd" id="cd" role="status" aria-live="off"></div>
 <main>
@@ -81,81 +86,72 @@ footer b{color:var(--mut)}
 <footer id="ft"></footer>
 </main>
 <script>window.WR_URLS=Object.fromEntries('nfl nba cfb cbb nhl mlb wnba soccer ufc tennis'.split(' ').map(s=>[s,s+'.html']))</script>
-<script src="ui/suite-motion.js?v=b8a6cb7d"></script>
-<script src="ui/media.js?v=b8a6cb7d"></script>
-<script src="ui/feed.js?v=b8a6cb7d"></script>
-<script src="ui/live.js?v=b8a6cb7d"></script>
-<script src="ui/ticker.js?v=b8a6cb7d"></script>
+<script src="ui/suite-motion.js?v=786a3c5f"></script>
+<script src="ui/site.js?v=786a3c5f"></script>
+<script src="ui/media.js?v=786a3c5f"></script>
+<script src="ui/feed.js?v=786a3c5f"></script>
+<script src="ui/live.js?v=786a3c5f"></script>
+<script src="ui/ticker.js?v=786a3c5f"></script>
 <script>
 {
-/* fixed facts only: names, colours, run times. Counts, matchups and logos come from data/<sport>.json */
-const DATA={"sports":{"nfl":{"sched":{"t":["08:02","08:47","12:32","16:07"]},"acc":"#E31837","name":"NFL","desc":"Pro football","url":"https://claude.ai/artifact/VBBm4cPQdzS2DkSYFjJbRh","logo":"art/nfl.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"nba":{"sched":{"t":["08:23","10:17","12:13","15:31","18:31"]},"acc":"#E0393E","name":"NBA","desc":"Pro basketball","url":"https://claude.ai/artifact/HuR2m8unZUdwzhvLhp761u","logo":"art/nba.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"cfb":{"sched":{"t":["07:05","11:05","15:05","18:05"],"m":[8,9,10,11,12,1]},"acc":"#3AA0F0","name":"CFB","desc":"College football","url":"https://claude.ai/artifact/JDKkvkTVth1Hz88Y1ToKMH","logo":"art/cfb.png","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"cbb":{"sched":{"t":["08:41","08:56","13:11","16:41"],"m":[11,12,1,2,3,4]},"acc":"#3AA0F0","name":"CBB","desc":"College basketball","url":"https://claude.ai/artifact/QgcoeKQcdWZVR7wV3gKQ9D","logo":"art/cbb.png","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"nhl":{"sched":{"t":["08:53","09:53","15:26","18:26"],"m":[10,11,12,1,2,3,4,5,6]},"acc":"#7CC4FF","name":"NHL","desc":"Pro hockey","url":"https://claude.ai/artifact/MJAVUy8ghWhnZnaVi8sM4A","logo":"art/nhl.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"mlb":{"sched":{"t":["09:16","12:46","16:16"],"m":[3,4,5,6,7,8,9,10,11]},"acc":"#F0284A","name":"MLB","desc":"Pro baseball","url":"https://claude.ai/artifact/T6ye6EXGYTbYE4fPJiU8Vv","logo":"art/mlb.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"wnba":{"sched":{"t":["09:15","15:15","18:15"],"m":[5,6,7,8,9,10]},"acc":"#FF7A1A","name":"WNBA","desc":"Pro basketball","url":"https://claude.ai/artifact/18kNEziepaEyoiPGVBnsv6","logo":"art/wnba.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"soccer":{"sched":{"t":["05:34","08:34","11:04","21:37"]},"acc":"#2FD27A","name":"Soccer","desc":"European football","url":"https://claude.ai/artifact/Ln8qBoJLs2opCQFJDY6TQy","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z\"/><path d=\"M12 2.5v5.1M16.2 10.6l4.9-1.6M14.6 15.5l3 4.1M9.4 15.5l-3 4.1M7.8 10.6L2.9 9\"/><\/svg>","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"ufc":{"sched":{"t":["10:00","13:30"]},"acc":"#F0251E","name":"UFC","desc":"MMA fight cards","url":"https://claude.ai/artifact/XLMh9jmPqG1RVxejP7Dqt5","logo":"art/ufc.png","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"tennis":{"sched":{"t":["01:47","05:47","09:47","13:47","17:47","21:47"],"idle":"empty"},"acc":"#D4F23A","name":"Tennis","desc":"ATP and WTA","url":"https://claude.ai/artifact/2dodiMNB8CxnFL1TTVkafh","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M5.4 5.2c3.6 3.7 3.6 9.9 0 13.6M18.6 5.2c-3.6 3.7-3.6 9.9 0 13.6\"/><\/svg>","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]}},"core":"suite-core 1.17.0"};
+/* fixed facts only: names and colours. Run times come from ui/site.js; counts, results and games from data/<sport>.json and the live scoreboards */
+const DATA={"sports":{"nfl":{"acc":"#E31837","name":"NFL","desc":"Pro football","url":"https://claude.ai/artifact/VBBm4cPQdzS2DkSYFjJbRh","logo":"art/nfl.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"nba":{"acc":"#E0393E","name":"NBA","desc":"Pro basketball","url":"https://claude.ai/artifact/HuR2m8unZUdwzhvLhp761u","logo":"art/nba.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"cfb":{"acc":"#3AA0F0","name":"CFB","desc":"College football","url":"https://claude.ai/artifact/JDKkvkTVth1Hz88Y1ToKMH","logo":"art/cfb.png","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"cbb":{"acc":"#3AA0F0","name":"CBB","desc":"College basketball","url":"https://claude.ai/artifact/QgcoeKQcdWZVR7wV3gKQ9D","logo":"art/cbb.png","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"nhl":{"acc":"#7CC4FF","name":"NHL","desc":"Pro hockey","url":"https://claude.ai/artifact/MJAVUy8ghWhnZnaVi8sM4A","logo":"art/nhl.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"mlb":{"acc":"#F0284A","name":"MLB","desc":"Pro baseball","url":"https://claude.ai/artifact/T6ye6EXGYTbYE4fPJiU8Vv","logo":"art/mlb.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"wnba":{"acc":"#FF7A1A","name":"WNBA","desc":"Pro basketball","url":"https://claude.ai/artifact/18kNEziepaEyoiPGVBnsv6","logo":"art/wnba.png","slate":null,"gen":null,"games":0,"plays":0,"props":0,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"soccer":{"acc":"#2FD27A","name":"Soccer","desc":"European football","url":"https://claude.ai/artifact/Ln8qBoJLs2opCQFJDY6TQy","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M12 7.6l4.2 3-1.6 4.9H9.4L7.8 10.6z\"/><path d=\"M12 2.5v5.1M16.2 10.6l4.9-1.6M14.6 15.5l3 4.1M9.4 15.5l-3 4.1M7.8 10.6L2.9 9\"/><\/svg>","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"ufc":{"acc":"#F0251E","name":"UFC","desc":"MMA fight cards","url":"https://claude.ai/artifact/XLMh9jmPqG1RVxejP7Dqt5","logo":"art/ufc.png","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]},"tennis":{"acc":"#D4F23A","name":"Tennis","desc":"ATP and WTA","url":"https://claude.ai/artifact/2dodiMNB8CxnFL1TTVkafh","svg":"<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9.5\"/><path d=\"M5.4 5.2c3.6 3.7 3.6 9.9 0 13.6M18.6 5.2c-3.6 3.7-3.6 9.9 0 13.6\"/><\/svg>","slate":null,"gen":null,"games":0,"plays":0,"props":null,"errors":0,"notices":0,"synced_utc":null,"mu":[]}},"core":"suite-core 1.17.0"};
 const LOGO={};
-const S=DATA.sports,ORDER=['nfl','nba','cfb','cbb','nhl','mlb','wnba','soccer','ufc','tennis'];
+const S=DATA.sports,ORDER=['nfl','nba','cfb','cbb','nhl','mlb','wnba','soccer','ufc','tennis'];          // only the last tie-break
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const TZ='America/Los_Angeles';
-const fmt=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'});
-const pp=ms=>{const o={};for(const x of fmt.formatToParts(new Date(ms)))if(x.type!=='literal')o[x.type]=+x.value;if(o.hour===24)o.hour=0;return o};
-const toUTC=(y,mo,d,h,mi)=>{const want=Date.UTC(y,mo-1,d,h,mi);let g=want+8*36e5;for(let i=0;i<3;i++){const p=pp(g);g+=want-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)}return g};
-const nextRun=(sc,now)=>SuiteCountdown.nextRun(sc,now);
-const tOnly=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
-const dayT=new Intl.DateTimeFormat('en-US',{timeZone:TZ,weekday:'short',hour:'numeric',minute:'2-digit'});
-const monD=new Intl.DateTimeFormat('en-US',{timeZone:TZ,month:'short',day:'numeric'});
-const dayL=d=>{const [y,m,dd]=String(d).split('-').map(Number);return new Date(Date.UTC(y,m-1,dd,12)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})};
-const todayPT=()=>new Date().toLocaleDateString('en-CA',{timeZone:TZ});
-const when=(ms,now)=>window.SuiteTime?SuiteTime.smart(ms,now):new Date(ms).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-const two=n=>String(n).padStart(2,'0');
-const dur=s=>{s=Math.max(0,Math.round(s/1000));const d=Math.floor(s/86400);s-=d*86400;return (d?d+'d ':'')+two(Math.floor(s/3600))+':'+two(Math.floor(s%3600/60))+':'+two(s%60)};
-const off=(sc,now)=>SuiteCountdown.offMonth(sc,now);
-const tm=(k,n)=>{n=String(n??'');const x=(LOGO[k]||{})[n];const a=(x&&x[0])||(n.length<=4?n:n.split(/\s+/).slice(0,3).map(w=>w[0]||'').join('').toUpperCase());return {n,a,c:x?x[1]:'',f:x&&x[2]?x[2]:null}};
-const tl=(t,k,o)=>WRM.img({s:k,kind:k==='ufc'||k==='tennis'?'player':'team',id:(/(\d+)\.(?:png|webp)$/.exec(t.f||'')||[])[1]||(o&&o.id)||'',abbr:t.a||(o&&o.a),name:t.n,src:[t.f,o&&o.lg],cls:'tl',w:20});
+const dayPT=ms=>new Date(ms).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),todayPT=()=>dayPT(Date.now());
+const DC=new Map(),dayOf=t=>{let d=DC.get(t);if(!d)DC.set(t,d=dayPT(WR.ms(t)));return d};
+const H=36e5,uS=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(2)+'u',cl=x=>x>0?'up':x<0?'dn':'';
 const arrow='<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7"/></svg>';
 let F='all';
-/* one matchup of a card: as before until the game starts, then its score, and a running clock while it is on */
-const mg=(k,i)=>{const id=(S[k].mi||[])[i];return id?WR.live.games.get(String(id)):null};
-function muIn(k,p,i){const [a,h]=p.map(n=>tm(k,n)),o=mg(k,i),on=o&&o.st!=='pre'&&!o.off&&WR.live.mode==='live',sc=t=>`<b class="ms${WR.flash(t)}">${esc(t.sc??'')}</b>`,nm=(t,x)=>`<span class="nm">${esc(on&&t.n.length>9&&x.a.length<=6?x.a:t.n)}</span>`;
-  if(!on)return `${tl(a,k,o&&o.a)}<span class="nm">${esc(a.n)}</span><span class="at">${k==='soccer'?'vs':'@'}</span>${tl(h,k,o&&o.h)}<span class="nm">${esc(h.n)}</span>`;
-  return `${tl(a,k,o&&o.a)}${nm(a,o.a)}${sc(o.a)}<span class="at">${k==='soccer'?'vs':'@'}</span>${tl(h,k,o&&o.h)}${nm(h,o.h)}${sc(o.h)}<span class="mc${o.st==='in'?' on':''}">${o.st==='in'?WR.clock(o):esc(o.d||'Final')}</span>`}
-const muRow=(k,p,i)=>`<div class="mu-r" data-m="${k}|${i}">${muIn(k,p,i)}</div>`;
-/* live scores write into the cards already on screen */
-function liveCards(){const n={};for(const o of WR.live.games.values())if(o.st==='in')n[o.s]=(n[o.s]||0)+1;const on=WR.live.mode==='live';
-  for(const e of document.querySelectorAll('[data-lp]')){const c=on?n[e.dataset.lp]||0:0,t=c+' live';e.hidden=!c;if(c&&e.textContent!==t)e.textContent=t}
-  for(const e of document.querySelectorAll('[data-m]')){const [k,i]=e.dataset.m.split('|');if(S[k].mu[i])WR.morph(e,muIn(k,S[k].mu[i],+i))}}
-function card(k){const s=S[k],today=todayPT(),cur=s.slate===today;
-  const lg=s.logo?WRM.img({s:k,kind:'badge',id:k,name:s.name,alt:s.name+' logo',src:s.logo,cls:'lgi',w:34}):s.svg||'';
-  const n=(v,l)=>v==null?`<div class="na"><b>–</b><span>${l}</span></div>`:`<div><b>${v}</b><span>${l}</span></div>`;
-  const sl=s.slate?(cur?"Today's slate":'Last slate · '+dayL(s.slate)):'No slate logged yet';
-  const mu=s.games&&s.mu.length?`<div class="mu">${s.mu.map((p,i)=>muRow(k,p,i)).join('')}</div>`:'';
-  return `<a class="lc" data-k="${k}" style="--a:${esc(s.acc)}" href="${esc(WR.url(k)||s.url)}"${WR.same?'':' target="_blank" rel="noopener"'} aria-label="Open the ${esc(s.name)} dashboard">
-  <div class="lc-hd"><span class="lg">${lg}</span><div><div class="lc-n">${esc(s.name)}<span class="lvp" data-lp="${k}" hidden></span></div><div class="lc-d">${esc(s.desc)}</div></div>${arrow}</div>
-  <div class="lc-sl">${esc(sl)}</div><div class="ct">${n(s.games,'games')}${n(s.plays,'plays')}${n(s.props,'props')}</div>${mu}
-  <div class="st" data-st="${k}"><span class="dot"></span><span class="k"></span><span class="nx"></span></div></a>`}
-function draw(){const ks=ORDER.filter(k=>F==='all'||(F==='plays'?S[k].plays>0:S[k].props!=null));
-  WR.morph(document.getElementById('g'),ks.length?ks.map(card).join(''):`<div class="empty">${F==='plays'?'No league logged a LOCK or PLAY bet on its last slate.':'No leagues match.'}</div>`);tick(true);liveCards()}
-function tick(force){if(document.hidden&&!force)return;const now=Date.now(),today=todayPT();let soon=null,sk='';
-  for(const k of ORDER){const s=S[k],nx=nextRun(s.sched,now);if(nx&&(!soon||nx<soon)){soon=nx;sk=k}
-    const el=document.querySelector(`[data-st="${k}"]`);if(!el)continue;const o=off(s.sched,now),live=!o&&s.slate===today&&s.games>0;
-    const cn='st'+(live?' live':o?' off':'');if(el.className!==cn)el.className=cn;const kv=o?'Off-season':live?'Live':'Waiting',kk=el.querySelector('.k');if(kk.textContent!==kv)kk.textContent=kv;
-    const nv=o?(nx?'Back '+SuiteTime.date(nx):''):(nx?'Next update '+when(nx,now):''),ne=el.querySelector('.nx');if(ne.textContent!==nv)ne.textContent=nv}
-  const tot=ORDER.reduce((a,k)=>({g:a.g+(S[k].games||0),p:a.p+(S[k].plays||0),q:a.q+(S[k].props||0),n:a.n+(S[k].games?1:0)}),{g:0,p:0,q:0,n:0});
-  const stEl=document.getElementById('strip'),sig=JSON.stringify(tot);if(stEl.dataset.on!==sig){stEl.dataset.on=sig;stEl.innerHTML=`<span class="chip"><span class="dot"></span><b>${esc(DATA.core.toUpperCase())}</b></span>`+
-    `<span class="chip wrap">Last slates <b>${tot.n}</b> leagues · <b>${tot.g}</b> games · <b>${tot.p}</b> plays · <b>${tot.q}</b> props</span>`}}
+/* everything a card needs to know about its sport right now */
+function info(k,now){const s=S[k],z=WRS.state(k,now),day=todayPT(),on=WR.live.mode==='live',L=[];
+  for(const o of WR.live.games.values()){if(o.s!==k||o.off)continue;if(o.st==='in'||dayOf(o.t)===day||(o.st==='pre'&&WR.ms(o.t)>now&&WR.ms(o.t)-now<24*H))L.push(o)}
+  const T=o=>WR.ms(o.t)||0,live=L.filter(o=>o.st==='in'),pre=L.filter(o=>o.st==='pre').sort((a,b)=>T(a)-T(b)),post=L.filter(o=>o.st==='post'),open=L.filter(o=>o.pk&&o.st!=='post').reduce((n,o)=>n+(o.pk.n||1),0);
+  let b=live.some(o=>o.pk)?0:live.length?1:pre.some(o=>o.pk)?2:pre[0]&&T(pre[0])-now<=6*H?3:pre[0]?4:post.length?5:z.k==='on'?6:7;
+  if(z.k!=='on')b=b===1?1.5:7;                                            // a paused or off-season sport has a card only while its games are on
+  const r=o=>o.st==='in'?(o.pk?0:2):o.st==='pre'?(o.pk?1:3):(o.rs||[]).some(x=>x[1])?4:5;
+  const rows=L.slice().sort((a,b)=>r(a)-r(b)||(!!a.q-!!b.q)||(a.st==='post'?T(b)-T(a):T(a)-T(b))).slice(0,3),tn=L.filter(o=>dayOf(o.t)===day).length;
+  return {k,s,z,b,on,live,pre,post,open,rows,n:tn,at:live[0]?Math.min(...live.map(T)):pre[0]?T(pre[0]):1e15}}
+const ranked=now=>ORDER.map(k=>info(k,now)).sort((a,b)=>a.b-b.b||a.at-b.at||ORDER.indexOf(a.k)-ORDER.indexOf(b.k));
+/* one game of a card: teams, then its start time, or the score and a running clock */
+const tl=(t,k)=>WRM.img({s:k,kind:k==='ufc'||k==='tennis'?'player':'team',id:t.id,abbr:t.a,name:t.n||t.a,src:t.lg||'',gone:t.nl,cls:'tl',w:20});
+function row(k,o){const on=o.st!=='pre',sc=t=>on&&t.sc!=null&&t.sc!==''?`<b class="ms${WR.flash(t)}">${esc(t.sc)}</b>`:'',nm=t=>{const n=t.n||t.a;return `<span class="nm">${t.ap?`<i>${t.ap}</i> `:''}${esc((on?n.length>9:n.length>13)&&t.a.length<=6?t.a:n)}</span>`};
+  const res=(o.rs||[]).filter(x=>x[1]).slice(0,3).map(x=>`<i class="bw ${esc(x[0])}">${esc(x[0])}</i>`).join('');
+  return `<div class="mu-r">${o.pk?`<i class="bt-d ${esc(o.pk.t)}" title="${o.pk.n} open ${o.pk.n===1?'bet':'bets'}"></i>`:''}${tl(o.a,k)}${nm(o.a)}${sc(o.a)}<span class="at">${k==='soccer'||o.neu?'vs':'@'}</span>${tl(o.h,k)}${nm(o.h)}${sc(o.h)}<span class="mc${o.st==='in'?' on':''}">${res}${o.st==='in'?WR.clock(o):on?esc(o.d||'Final'):esc(SuiteTime.smart(WR.ms(o.t)))}</span></div>`}
+function inner(x){const {k,s,z}=x,n=(v,l,c)=>v==null?`<div class="na"><b>–</b><span>${l}</span></div>`:`<div><b class="${c||''}">${v}</b><span>${l}</span></div>`;
+  const lg=s.logo?WRM.img({s:k,kind:'badge',id:k,name:s.name,alt:s.name+' logo',src:s.logo,cls:'lgi',w:34}):s.svg||'',R=s.rec,t=R&&R.d===todayPT()&&R.t&&R.t[0]+R.t[1]+R.t[2]?R.t:null,nl=x.on?x.live.length:0;
+  const st=x.live.length?['live','Live now']:x.pre[0]?['',(x.pre[0].pk?'Bet starts ':'Starts ')+SuiteTime.smart(x.at)]:x.post.length?['','Done for today']:['off','No games today'];
+  return `<div class="lc-hd"><span class="lg">${lg}</span><div><div class="lc-n">${esc(s.name)}${nl?`<span class="lvp">${nl} live</span>`:''}</div><div class="lc-d">${esc(s.desc)}</div></div>${arrow}</div>
+  <div class="ct">${n(x.n,x.n===1?'game today':'games today')}${n(x.open,x.open===1?'open bet':'open bets',x.open?'px':'')}${n(R&&R.s[4]?uS(R.s[3]):null,'season',R&&cl(R.s[3]))}</div>
+  ${x.rows.length?`<div class="mu">${x.rows.map(o=>row(k,o)).join('')}</div>`:''}
+  <div class="st ${st[0]}"><span class="dot"></span><span class="k">${esc(st[1])}</span>${t?`<span class="td ${cl(t[3])}">Today ${uS(t[3])}</span>`:''}<span class="nx">${z.k==='on'&&z.next?'Next picks '+esc(SuiteTime.smart(z.next)):esc(z.k==='paused'?'Picks paused':'')}</span></div>`}
+/* cards are kept and moved, never drawn again: the order changes when the page opens, when you come back to it or when a game changes state */
+const G=document.getElementById('g'),NODE=new Map();let SIG='';
+function draw(){const now=Date.now(),R=ranked(now),ok=x=>F==='all'?x.b<7:F==='plays'?x.open>0||x.rows.some(o=>(o.rs||[]).some(r=>r[1])):x.s.props>0&&x.b<7,L=R.filter(ok),out=F==='all'?R.filter(x=>x.b>=7):[];
+  for(const x of L){let e=NODE.get(x.k);if(!e){e=document.createElement('a');e.className='lc';e.dataset.k=x.k;e.style.setProperty('--a',x.s.acc);e.href=WR.url(x.k)||x.s.url;e.setAttribute('aria-label','Open the '+x.s.name+' page');NODE.set(x.k,e)}
+    const h=inner(x);if(e._h!==h){e._h=h;WR.morph(e,h)}}
+  const fold=out.length?out.map(x=>`<a href="${esc(WR.url(x.k)||x.s.url)}"><b>${esc(x.s.name)}</b> ${esc(WRS.word(x.z)||'No games')}</a>`).join(''):'',sig=F+L.map(x=>x.k).join()+'|'+fold;
+  if(sig!==SIG){SIG=sig;const W=L.map(x=>NODE.get(x.k));if(fold){const d=document.createElement('div');d.className='fold';d.innerHTML=`<span>Paused or off-season</span>${fold}`;W.push(d)}
+    if(!W.length){const d=document.createElement('div');d.className='empty';d.textContent=F==='plays'?'No open or settled bets today.':'No leagues match.';W.push(d)}
+    const same=[...G.children].length===W.length&&W.every((e,i)=>G.children[i]===e);if(!same)G.replaceChildren(...W)}
+  strip(R)}
+const sum=f=>ORDER.reduce((a,k)=>{const r=S[k].rec&&f(S[k].rec);return r?a.map((v,i)=>v+(r[i]||0)):a},[0,0,0,0,0]);
+function strip(R){const nl=WR.live.mode==='live'?R.reduce((a,x)=>a+x.live.length,0):0,op=R.reduce((a,x)=>a+x.open,0),day=todayPT(),s=sum(r=>r.s),t=sum(r=>r.d===day?r.t:null),up=ORDER.reduce((a,k)=>(S[k].synced_utc||'')>a?S[k].synced_utc:a,'');
+  const h=(nl?`<span class="chip"><span class="dot lv"></span><b>${nl}</b> live</span>`:'')+`<span class="chip"><b>${op}</b> open ${op===1?'bet':'bets'}</span>`+(t[0]+t[1]+t[2]?`<span class="chip">Today <b class="${cl(t[3])}">${uS(t[3])}</b></span>`:'')+(s[4]?`<span class="chip">Season <b class="${cl(s[3])}">${uS(s[3])}</b> ${s[0]}-${s[1]}${s[2]?'-'+s[2]:''}</span>`:'')+(up?`<span class="chip up-t">Updated ${esc(SuiteTime.smart(up))}</span>`:'');
+  const e=document.getElementById('strip');if(e._h!==h){e._h=h;e.innerHTML=h}}
 document.querySelectorAll('.f').forEach(b=>b.addEventListener('click',()=>{F=b.dataset.f;document.querySelectorAll('.f').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));draw()}));
 function foot(){const errs=ORDER.reduce((a,k)=>a+(S[k].errors||0),0),notes=ORDER.reduce((a,k)=>a+(S[k].notices||0),0);
-const snap=ORDER.reduce((a,k)=>(S[k].gen||'')>a?S[k].gen:a,''),snapS=snap?snap.replace(/(\d)$/,'$1Z'):'',snapT=snapS?(window.SuiteTime?SuiteTime.dateTime(snapS):new Date(snapS).toLocaleString()):'';
-document.getElementById('ft').innerHTML=`<span><b>${esc(DATA.core.toUpperCase())}</b> · ${errs} errors${notes?` · ${notes} data notices`:''}</span><span>Slate counts as of ${esc(snapT)} · times in your time zone</span>`}
-window.SuiteCountdown&&SuiteCountdown.mount(document.getElementById('cd'),{sources:ORDER.map(k=>({name:S[k].name,t:S[k].sched.t,m:S[k].sched.m})),label:'Next run',offLabel:'Off-season · next check',showName:true});
-foot();draw();let TI=setInterval(tick,15000);
+  document.getElementById('ft').innerHTML=`<span><b>${esc(DATA.core)}</b> · ${errs} errors${notes?` · ${notes} data notices`:''}</span><span>Units at the stake posted · times in your time zone</span>`}
+SuiteCountdown.mount(document.getElementById('cd'),{sources:[{next:WRS.nextSite}],label:'Next site update',grace:5*6e4,nowText:'new picks on the way'});
 const num=v=>v==null?null:(Number.isFinite(+v)?+v:null),str=v=>v==null?null:String(v);
-const load=()=>Promise.all([...ORDER.map(k=>fetch('data/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
-  if(!d||d.v!==1||d.sport!==k)return;const s=S[k];
-  s.slate=str(d.slate);s.gen=str(d.gen);s.synced_utc=str(d.synced_utc);s.games=num(d.games)||0;s.plays=num(d.plays)||0;s.props=k==='cfb'||k==='cbb'||k==='soccer'||k==='ufc'||k==='tennis'?null:num(d.props);
-  s.errors=num(d.errors)||0;s.notices=num(d.notices)||0;for(const c of Array.isArray(d.checks)?d.checks:[]){const m=Date.parse(c),n=Date.now();if(!(m>n&&m-n<864e5))continue;const x=new Date(m).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});if(!s.sched.t.includes(x))s.sched.t.push(x)}
+const load=()=>Promise.all(ORDER.map(k=>fetch('data/'+k+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
+  if(!d||d.v!==1||d.sport!==k)return;const s=S[k];s.slate=str(d.slate);s.gen=str(d.gen);s.synced_utc=str(d.synced_utc);s.props=num(d.props);s.errors=num(d.errors)||0;s.notices=num(d.notices)||0;WRS.gen(k,d.gen);
+  s.rec=d.rec&&Array.isArray(d.rec.s)?d.rec:null;
   {const V=x=>(String(x).match(/\d+/g)||[]).map(Number),a=V(d.core),b=V(DATA.core),i=[0,1,2].find(i=>(a[i]||0)!==(b[i]||0));if(d.core&&i!=null&&(a[i]||0)>(b[i]||0))DATA.core=String(d.core).slice(0,30)}
-  if(d.lg&&typeof d.lg==='object')LOGO[k]=Object.fromEntries(Object.entries(d.lg).filter(([,x])=>Array.isArray(x)&&/^s\/[a-z]+\/art\/[\w./-]+$/.test(String(x[2]))));
-  if(Array.isArray(d.tick)){WR.live.add(d.tick);if(!WR.live.saved||d.synced_utc>WR.live.saved)WR.live.saved=d.synced_utc}
-  s.mi=Array.isArray(d.mi)?d.mi:[];s.mu=Array.isArray(d.mu)?d.mu.slice(0,3).filter(p=>Array.isArray(p)&&p.length===2):[]}))]).then(()=>{foot();draw();if(!TK){TK=WR.ticker(document.getElementById('tk'),{});WR.live.on(liveCards)}else TK.draw();WR.start()});let TK=null;document.addEventListener('visibilitychange',()=>{clearInterval(TI);if(document.hidden)return;tick();TI=setInterval(tick,15000)});
-window.SuiteBoard={load};if(!window.WR_PREVIEW)load();
+  if(Array.isArray(d.tick)){WR.live.sync(d.tick);if(!WR.live.saved||d.synced_utc>WR.live.saved)WR.live.saved=d.synced_utc}}))).then(()=>{foot();draw();if(!TK){TK=WR.ticker(document.getElementById('tk'),{});WR.live.on(draw)}else TK.draw();WR.start()});
+let TK=null,TI=setInterval(draw,15000);document.addEventListener('visibilitychange',()=>{clearInterval(TI);if(document.hidden)return;draw();TI=setInterval(draw,15000)});
+window.SuiteBoard={load};if(!window.WR_PREVIEW)load().then(()=>{const w=WRS.watch('data/parlays.json',load);SuiteBoard.refresh=w.now;w.start()});
 }
 </script>
 </body></html>
