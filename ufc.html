@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <base href="s/ufc/">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="icon" href="../../icons/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="icon" href="../../icons/favicon.png?v=w1" type="image/png" sizes="48x48" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../icons/favicon-light.png?v=w1" type="image/png" sizes="48x48" media="(prefers-color-scheme: light)">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png?v=w1" sizes="180x180">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0B0F17">
 <meta name="apple-mobile-web-app-title" content="War Room">
@@ -17,22 +18,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../ui/base.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/record.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/suite.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/theme-ufc.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/masthead.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/suite-motion.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/ticker.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/warroom.css?v=6db64120">
-<link rel="stylesheet" href="../../ui/site.css?v=6db64120">
+<link rel="stylesheet" href="../../ui/base.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/record.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/suite.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/theme-ufc.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/masthead.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/suite-motion.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/ticker.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/warroom.css?v=afb911c2">
+<link rel="stylesheet" href="../../ui/site.css?v=afb911c2">
 </head>
 <body data-sport="ufc">
 <nav class="tk" id="tk" aria-label="Scores"></nav>
 <div class="cd" id="cd" role="status" aria-live="off"></div>
 <div class="cd cd-ev" id="nc" role="timer" aria-live="off"></div>
 <header class="hero mh mh-ufc">
-<div class="mh-in"><div class="mh-row"><span class="mh-logo"><img class="mh-img" src="art/logo.png" width="192" height="192" alt="UFC logo" decoding="async"><span class="mh-mono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z" fill="#27344B" stroke="#4A5B78" stroke-width="1.4"/></svg></span></span><div class="mh-t"><div class="mh-kick"><span class="mh-lg">Ultimate Fighting Championship</span><span class="mh-sep"> · </span><span id="tp-date"></span></div><h1>UFC <b>Picks</b></h1><div class="mh-mode" id="mh-mode" hidden></div></div><a class="hub-l" href="../../hub.html" aria-label="War Room home"><svg class="wrm" viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M7 22l6-7 5 4 7-10" fill="none" stroke="#5CC8F5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>War Room</span></a></div></div>
+<div class="mh-in"><div class="mh-row"><span class="mh-logo"><img class="mh-img" src="art/logo.png" width="192" height="192" alt="UFC logo" decoding="async"><span class="mh-mono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z" fill="#27344B" stroke="#4A5B78" stroke-width="1.4"/></svg></span></span><div class="mh-t"><div class="mh-kick"><span class="mh-lg">Ultimate Fighting Championship</span><span class="mh-sep"> · </span><span id="tp-date"></span></div><h1>UFC <b>Picks</b></h1><div class="mh-mode" id="mh-mode" hidden></div></div><a class="hub-l" href="../../hub.html" aria-label="War Room home"><img class="wrm" src="../../icons/logo.png?v=w1" width="47" height="34" alt="" decoding="async"><span>War Room</span></a></div></div>
 <div class="mh-bar"><div class="mh-bar-in"><div id="tp-sum"></div><div class="meta" id="tp-upd"></div></div></div>
 </header>
 <main class="app wrap">
@@ -45,14 +46,14 @@
 <footer class="foot wrap">Projections only. Not betting or financial advice. Times in your own time zone.</footer>
 <script id="conf" type="application/json">{"dash": "dash.json", "sport": "ufc", "label": "UFC", "text": {"top": "Top Board", "props": "Player Props", "parlays": "Parlays", "slate": "Full Card", "winner": "Winner", "none": "No card this week."}, "logo_override": false, "cfg": [["MKT_W", "0.95"], ["SHOCK_W (late change)", "0.80"], ["PLAY gate", "+2.0% EV"], ["LOCK tier", "+5.0% EV"], ["Lookahead", "3 h (pre_lock)"], ["Sanity cap", "edge above 10% is held"], ["Prices", "both sides posted"]], "about": ["Walk-forward 2025-26: 697 bouts on 65 cards with ESPN closing moneylines, refit before every card, no lookahead.", "Features kept (chosen on 2024 only): Elo, debutant flag, 5-round Elo scaling, reach. Blend = 95% market / 5% model in logit space.", "Late changes or catch weights shrink the model 80% toward the market. Source: ESPN only, plain GETs.", "1.17: news and referee adjustments go into the model number before the market blend; only +EV lines with a real sportsbook price are picks; the learner is frozen."], "matchup": "vs", "csv": "ufc_history.csv", "upcoming": true, "sched": {"t": ["10:00", "13:30"]}, "cards": [{"name": "UFC Fight Night: Rodriguez vs. Garcia", "prelims": "2027-01-16T22:00Z", "main": "2027-01-17T01:00Z", "firm": true}, {"name": "UFC Fight Night: Brady vs. Bonfim", "prelims": "2027-01-23T22:00Z", "main": "2027-01-24T01:00Z", "firm": true}, {"name": "UFC 336: Van vs. Kape", "prelims": "2027-01-31T00:00Z", "main": "2027-01-31T02:00Z", "firm": true}, {"name": "UFC Fight Night: Salkilld vs. Saint Denis", "prelims": "2027-02-06T19:00Z", "main": "2027-02-06T22:00Z", "firm": true}, {"name": "UFC Fight Night: Pyfer vs. Nickal", "prelims": "2027-02-13T22:00Z", "main": "2027-02-14T01:00Z", "firm": true}, {"name": "UFC 337: Strickland vs. Imavov 2", "prelims": "2027-02-20T22:00Z", "main": "2027-02-21T02:00Z", "firm": true}, {"name": "UFC Fight Night: Vegas", "prelims": "2027-02-27T22:00Z", "main": "2027-02-28T01:00Z", "firm": false}, {"name": "UFC Fight Night: London", "prelims": "2027-03-20T17:00Z", "main": "2027-03-20T20:00Z", "firm": false}, {"name": "UFC Fight Night: Japan", "prelims": "2027-03-27T12:00Z", "main": "2027-03-27T15:00Z", "firm": false}], "no_weights": true}</script>
 <script>window.WR_ART='../../';window.WR_URLS=Object.fromEntries('nfl nba cfb cbb nhl mlb wnba soccer ufc tennis'.split(' ').map(s=>[s,new URL('../../'+s+'.html',document.baseURI).href]))</script>
-<script src="../../ui/suite-motion.js?v=6db64120"></script>
-<script src="../../ui/site.js?v=6db64120"></script>
-<script src="../../ui/media.js?v=6db64120"></script>
-<script src="../../ui/feed.js?v=6db64120"></script>
-<script src="../../ui/live.js?v=6db64120"></script>
-<script src="../../ui/ticker.js?v=6db64120"></script>
-<script src="../../ui/search.js?v=6db64120"></script>
-<script src="../../ui/picks.js?v=6db64120"></script>
-<script src="../../ui/record.js?v=6db64120" defer></script>
+<script src="../../ui/suite-motion.js?v=afb911c2"></script>
+<script src="../../ui/site.js?v=afb911c2"></script>
+<script src="../../ui/media.js?v=afb911c2"></script>
+<script src="../../ui/feed.js?v=afb911c2"></script>
+<script src="../../ui/live.js?v=afb911c2"></script>
+<script src="../../ui/ticker.js?v=afb911c2"></script>
+<script src="../../ui/search.js?v=afb911c2"></script>
+<script src="../../ui/picks.js?v=afb911c2"></script>
+<script src="../../ui/record.js?v=afb911c2" defer></script>
 </body>
 </html>

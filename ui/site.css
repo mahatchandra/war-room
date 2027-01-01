@@ -1,5 +1,6 @@
 /* site.css · what every page shares as one product: the mark and the phone bar at the bottom */
-.wrm{flex:none;display:block;border-radius:22%;background:#121826;box-shadow:inset 0 0 0 1px #2B3850}
+.wrm{flex:none;display:block;object-fit:contain}
+.hub-l .wrm{width:33px;height:24px}
 .nb{display:none}
 @media (max-width:760px){
   body{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
